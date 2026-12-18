@@ -1,63 +1,79 @@
 'use client'
-
-import React, {useState} from "react";
+import React from "react";
 import Link from "next/link";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-    faClock,
-    faCalendarDay,
-    faDashboard,
-    faUser
-} from "@fortawesome/free-solid-svg-icons";
 import { usePathname } from "next/navigation";
+import { CalendarDays, ChartColumn, Clock, DoorClosed, User } from "lucide-react";
+
+const links = [
+    { href: "/reserve", key: "reserve", label: "Reservar", Icon: Clock },
+    { href: "/reserved-hours", key: "reserved-hours", label: "Mis reservas", Icon: CalendarDays },
+    { href: "/hour-panel", key: "hour-panel", label: "Panel de horas", Icon: ChartColumn },
+    { href: "/profile", key: "profile", label: "Mi perfil", Icon: User },
+];
 
 export default function NavigationBar() {
     const pathname = usePathname().split('/')[1];
+
     if (pathname === 'login' || pathname === 'register' || pathname === '' || pathname === 'forgot-password') {
         return null;
     }
+
     return (
-        <nav className="fixed bottom-0 left-0 right-0 bg-gray-800 text-white flex justify-around items-center h-16">
-            <div className="grid place-items-center">
-                <Link href="/reserve" passHref>
-                    <span
-                        className={`flex flex-col w-12 py-2 rounded-full cursor-pointer ${pathname === 'reserve' ? 'bg-gray-600' : 'hover:bg-gray-600'}`}
-                    >
-                        <FontAwesomeIcon icon={faClock}/>
-                    </span>
-                </Link>
-                <span className="grid place-items-center text-xs mt-1">Reservar</span>
-            </div>
-            <div className="grid place-items-center">
-                <Link href="/reserved-hours" passHref>
-                    <span
-                        className={`flex flex-col w-12 py-2 rounded-full cursor-pointer ${pathname === 'reserved-hours' ? 'bg-gray-600' : 'hover:bg-gray-600'}`}
-                    >
-                        <FontAwesomeIcon icon={faCalendarDay}/>
-                    </span>
+        <>
+            {/* Encabezado: marca + menú (en computadora) */}
+            <header className="border-b border-sage-line bg-white">
+                <div className="mx-auto flex min-h-[68px] w-full max-w-[1180px] items-center justify-between gap-4 px-5 sm:px-6 md:min-h-[76px]">
+                    <Link href="/reserve" className="flex items-center gap-3 text-ink no-underline hover:text-ink">
+                        <span className="grid h-10 w-10 place-items-center rounded-[11px] bg-brand text-white">
+                            <DoorClosed className="h-[22px] w-[22px]" aria-hidden="true"/>
+                        </span>
+                        <span className="text-[19px] font-extrabold tracking-tight">Consultorio Ituzaingó</span>
                     </Link>
-                <span className="text-xs mt-1">Mis Reservas</span>
-            </div>
-            <div className="grid place-items-center">
-                <Link href="/hour-panel" passHref>
-                    <span
-                        className={`flex flex-col w-12 py-2 rounded-full cursor-pointer ${pathname === 'hour-panel' ? 'bg-gray-600' : 'hover:bg-gray-600'}`}
-                    >
-                        <FontAwesomeIcon icon={faDashboard}/>
-                    </span>
-                </Link>
-                <span className="text-center text-xs mt-1">Panel de Horas</span>
-            </div>
-            <div className="grid place-items-center">
-                <Link href="/profile" passHref>
-                    <span
-                        className={`flex flex-col w-12 py-2 rounded-full cursor-pointer ${pathname === 'profile' ? 'bg-gray-600' : 'hover:bg-gray-600'}`}
-                    >
-                        <FontAwesomeIcon icon={faUser}/>
-                    </span>
-                </Link>
-                <span className="grid place-items-center text-xs mt-1">Perfil</span>
-            </div>
-        </nav>
+                    <nav aria-label="Secciones" className="hidden gap-1.5 md:flex">
+                        {links.map(({ href, key, label, Icon }) => {
+                            const active = pathname === key;
+                            return (
+                                <Link
+                                    key={key}
+                                    href={href}
+                                    aria-current={active ? "page" : undefined}
+                                    className={`flex min-h-[48px] items-center gap-2.5 rounded-xl px-4 text-base font-semibold no-underline transition-colors ${
+                                        active
+                                            ? "bg-brand-soft text-brand hover:text-brand"
+                                            : "text-ink-muted hover:bg-sage-hover hover:text-ink"
+                                    }`}
+                                >
+                                    <Icon className="h-[22px] w-[22px]" aria-hidden="true"/>
+                                    {label}
+                                </Link>
+                            );
+                        })}
+                    </nav>
+                </div>
+            </header>
+
+            {/* Menú inferior (celular y tablet) */}
+            <nav
+                aria-label="Secciones"
+                className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-sage-line bg-white px-1 pb-[calc(10px+env(safe-area-inset-bottom))] pt-1.5 md:hidden"
+            >
+                {links.map(({ href, key, label, Icon }) => {
+                    const active = pathname === key;
+                    return (
+                        <Link
+                            key={key}
+                            href={href}
+                            aria-current={active ? "page" : undefined}
+                            className={`flex min-h-[58px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-center text-[12.5px] font-semibold no-underline ${
+                                active ? "bg-brand-soft text-brand hover:text-brand" : "text-ink-muted hover:text-ink"
+                            }`}
+                        >
+                            <Icon className="h-[22px] w-[22px]" aria-hidden="true"/>
+                            {label}
+                        </Link>
+                    );
+                })}
+            </nav>
+        </>
     );
 }

@@ -3,6 +3,10 @@
 import {FormEvent, useEffect, useState} from "react";
 import {useRouter} from "next/navigation";
 import axiosInstance from "@/utils/axios_instance";
+import AuthLayout from "@/app/components/ui/auth-layout";
+import Alert from "@/app/components/ui/alert";
+import Spinner from "@/app/components/ui/spinner";
+import {Mail} from "lucide-react";
 
 const ForgotPasswordPage = ({searchParams, }: {searchParams: { token: string}}) => {
     const router = useRouter();
@@ -81,147 +85,105 @@ const ForgotPasswordPage = ({searchParams, }: {searchParams: { token: string}}) 
     };
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-100">
-            <div className="w-full max-w-md p-8 space-y-6 bg-white shadow-lg rounded-lg">
-                <h2 className="text-2xl font-bold text-center text-gray-800">Recuperación de Contraseña</h2>
-                <p className="text-center text-gray-600">Ingresa la dirección de correo para recuperar la contraseña</p>
+        <>
+            <AuthLayout>
+                <div className="flex flex-col gap-[18px]">
+                    <span className="grid h-[60px] w-[60px] place-items-center rounded-[18px] bg-brand-soft text-brand">
+                        <Mail className="h-[30px] w-[30px]" aria-hidden="true"/>
+                    </span>
+                    <h1 className="page-title">Recuperación de contraseña</h1>
+                    <p className="page-sub">Ingresá tu correo y te mandamos un enlace para crear una contraseña nueva.</p>
 
-                <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-                    <div>
-                        <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                            Dirección de Correo
+                    <form onSubmit={handleSubmit} className="flex flex-col gap-[18px]">
+                        <label htmlFor="email" className="field-label">
+                            Dirección de correo
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                                autoComplete="email"
+                                className="field-input"
+                                placeholder="Ingresá tu correo"
+                            />
                         </label>
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            required
-                            className="w-full px-4 py-2 mt-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                            placeholder="Ingrese su correo"
-                        />
-                    </div>
 
-                    <button
-                        type="submit"
-                        className="flex justify-center w-full px-4 py-2 text-white bg-indigo-600 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                    >
-                        {loading && (
-                            <svg
-                                className="animate-spin h-5 w-5 mr-3 ..."
-                                viewBox="0 0 24 24"
-                            >
-                                <circle
-                                    className="opacity-25"
-                                    cx="12"
-                                    cy="12"
-                                    r="10"
-                                    stroke="currentColor"
-                                    strokeWidth="4"
-                                ></circle>
-                                <path
-                                    className="opacity-75"
-                                    fill="currentColor"
-                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                ></path>
-                            </svg>
-                        )}
-                        Enviar correo de recuperación
-                    </button>
-                </form>
-                {successMessage && (
-                    <p className="mt-4 text-center text-green-600">{successMessage}</p>
-                )}
-                {errorMessage && (
-                    <p className="mt-4 text-center text-red-600">{errorMessage}</p>
-                )}
-            </div>
+                        <button type="submit" className="btn-primary min-h-[58px] text-lg">
+                            {loading && <Spinner/>}
+                            Enviar correo de recuperación
+                        </button>
+                    </form>
+                    {successMessage && <Alert type="ok">{successMessage}</Alert>}
+                    {errorMessage && <Alert type="error">{errorMessage}</Alert>}
+                </div>
+            </AuthLayout>
             {isModalOpen && (
-                <div className="fixed inset-0 z-10 flex items-center justify-center bg-gray-800 bg-opacity-50">
-                    <div className="w-full max-w-lg p-6 bg-white rounded-md shadow-lg">
-                        <h3 className="text-lg font-bold text-center">Reinicia tu Contraseña</h3>
-                        <p className="mt-2 text-center text-gray-600">
-                            Por favor ingresa tu nueva contraseña para resetearla.
-                        </p>
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#17251F]/60 sm:items-center sm:p-6">
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="reset-title"
+                        className="flex w-full flex-col gap-[18px] rounded-t-3xl bg-white px-5 pb-[calc(20px+env(safe-area-inset-bottom))] pt-6 shadow-[0_30px_70px_rgba(0,0,0,0.35)] sm:max-w-[500px] sm:rounded-3xl sm:p-7"
+                    >
+                        <div className="flex flex-col gap-1.5">
+                            <h2 id="reset-title" className="m-0 text-[26px] font-extrabold tracking-tight">Reiniciá tu contraseña</h2>
+                            <p className="m-0 text-base text-ink-muted">
+                                Ingresá tu nueva contraseña para cambiarla.
+                            </p>
+                        </div>
 
-                        <form className="mt-4 space-y-4" onSubmit={handlePasswordReset}>
-                            <div>
-                                <label htmlFor="new-password" className="block text-sm font-medium text-gray-700">
-                                    Nueva Contraseña
-                                </label>
+                        <form className="flex flex-col gap-[18px]" onSubmit={handlePasswordReset}>
+                            <label htmlFor="new-password" className="field-label">
+                                Nueva contraseña
                                 <input
                                     type="password"
                                     id="new-password"
                                     value={newPassword}
                                     onChange={(e) => setNewPassword(e.target.value)}
                                     required
-                                    className="w-full px-4 py-2 mt-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                                    placeholder="Ingresa la nueva contraseña"
+                                    autoComplete="new-password"
+                                    className="field-input"
+                                    placeholder="Ingresá la nueva contraseña"
                                 />
-                            </div>
-                            <div>
-                                <label htmlFor="confirm-password" className="block text-sm font-medium text-gray-700">
-                                    Confirma la contraseña
-                                </label>
+                            </label>
+                            <label htmlFor="confirm-password" className="field-label">
+                                Confirmá la contraseña
                                 <input
                                     type="password"
                                     id="confirm-password"
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}
                                     required
-                                    className="w-full px-4 py-2 mt-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                                    placeholder="Confirma la nueva contraseña"
+                                    autoComplete="new-password"
+                                    className="field-input"
+                                    placeholder="Repetí la nueva contraseña"
                                 />
+                            </label>
+
+                            {passwordError && <Alert type="error">{passwordError}</Alert>}
+                            {successMessage && <Alert type="ok">{successMessage}</Alert>}
+                            {errorMessage && <Alert type="error">{errorMessage}</Alert>}
+
+                            <div className="flex flex-wrap gap-2.5">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsModalOpen(false)}
+                                    className="btn-secondary flex-[1_1_140px]"
+                                >
+                                    Cerrar
+                                </button>
+                                <button type="submit" className="btn-primary flex-[1_1_200px]">
+                                    {loading && <Spinner/>}
+                                    Reiniciar contraseña
+                                </button>
                             </div>
-
-                            {passwordError && (
-                                <p className="text-center text-red-600">{passwordError}</p>
-                            )}
-                            {successMessage && (
-                                <p className="mt-4 text-center text-green-600">{successMessage}</p>
-                            )}
-                            {errorMessage && (
-                                <p className="mt-4 text-center text-red-600">{errorMessage}</p>
-                            )}
-
-                            <button
-                                type="submit"
-                                className="flex justify-center w-full px-4 py-2 text-white bg-indigo-600 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                            >
-                                {loading && (
-                                    <svg
-                                        className="animate-spin h-5 w-5 mr-3 ..."
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <circle
-                                            className="opacity-25"
-                                            cx="12"
-                                            cy="12"
-                                            r="10"
-                                            stroke="currentColor"
-                                            strokeWidth="4"
-                                        ></circle>
-                                        <path
-                                            className="opacity-75"
-                                            fill="currentColor"
-                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                        ></path>
-                                    </svg>
-                                )}
-                                Reiniciar Contraseña
-                            </button>
                         </form>
-                        <button
-                            onClick={() => setIsModalOpen(false)}
-                            className="mt-4 w-full px-4 py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400"
-                        >
-                            Cerrar
-                        </button>
                     </div>
                 </div>
             )}
-        </div>
+        </>
     );
 }
 

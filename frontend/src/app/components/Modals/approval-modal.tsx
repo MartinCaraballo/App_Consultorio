@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import axiosInstance from "@/utils/axios_instance";
-import LoadingComponent from "../loading/loading";
+import ModalShell from "@/app/components/ui/modal-shell";
+import Alert from "@/app/components/ui/alert";
+import InitialsAvatar from "@/app/components/ui/initials-avatar";
+import { UserCheck } from "lucide-react";
 
 interface ApprovalModalProps {
     isOpen: boolean;
@@ -84,103 +87,65 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({ isOpen, onClose }) => {
     }
 
     return (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-            <div className="bg-white rounded-lg shadow-md w-full max-w-2xl p-6 flex flex-col">
-                <div className="flex justify-between items-center mb-4">
-                    <div className="flex items-center">
-                        <h1 className="text-2xl font-bold">
-                            Autorizar Usuarios
-                        </h1>
-                        <div className="pl-2">
-                            {loading && (
-                                <svg
-                                    className="animate-spin h-5 w-5 mr-3"
-                                    viewBox="0 0 24 24"
+        <ModalShell
+            title="Autorizar usuarios"
+            subtitle="Personas que se registraron y esperan tu aprobación."
+            icon={UserCheck}
+            tone="admin"
+            loading={loading}
+            onClose={onClose}
+            maxWidth="sm:max-w-[640px]"
+        >
+            {unauthorizedUsers.length > 0 ? (
+                <ul className="m-0 flex list-none flex-col gap-3 p-0">
+                    {unauthorizedUsers.map((user) => (
+                        <li
+                            key={user.email}
+                            className="flex flex-wrap items-center gap-x-3.5 gap-y-3 rounded-2xl border-[1.5px] border-sage-line p-3.5"
+                        >
+                            <InitialsAvatar name={user.name} lastName={user.lastName}/>
+                            <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-0.5">
+                                <span className="text-lg font-extrabold">{`${user.name} ${user.lastName}`}</span>
+                                <span className="break-all text-[15px] text-ink-muted">{user.email}</span>
+                            </div>
+                            <div className="flex w-full gap-2 sm:w-auto">
+                                <button
+                                    onClick={() =>
+                                        rejectUser(
+                                            user.email,
+                                            user.name,
+                                            user.lastName
+                                        )
+                                    }
+                                    className="btn-danger btn-sm flex-1 sm:flex-none"
                                 >
-                                    <circle
-                                        className="opacity-25"
-                                        cx="12"
-                                        cy="12"
-                                        r="10"
-                                        stroke="currentColor"
-                                        strokeWidth="4"
-                                    ></circle>
-                                    <path
-                                        className="opacity-75"
-                                        fill="currentColor"
-                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                    ></path>
-                                </svg>
-                            )}
-                        </div>
-                    </div>
-
-                    <button
-                        onClick={onClose}
-                        className="text-gray-500 text-2xl hover:text-gray-700"
-                    >
-                        &times;
-                    </button>
-                </div>
-                <div className="overflow-y-auto">
-                    {unauthorizedUsers.length > 0 ? (
-                        <ul className="space-y-2">
-                            {unauthorizedUsers.map((user) => (
-                                <li
-                                    key={user.email}
-                                    className="p-2 border border-gray-300 rounded flex justify-between items-center"
+                                    Rechazar
+                                </button>
+                                <button
+                                    onClick={() =>
+                                        acceptUser(
+                                            user.email,
+                                            user.name,
+                                            user.lastName
+                                        )
+                                    }
+                                    className="btn-primary btn-sm flex-1 px-5 sm:flex-none"
                                 >
-                                    <div>
-                                        <span>{`${user.name} ${user.lastName} (${user.email})`}</span>
-                                    </div>
-                                    <div>
-                                        <button
-                                            onClick={() =>
-                                                acceptUser(
-                                                    user.email,
-                                                    user.name,
-                                                    user.lastName
-                                                )
-                                            }
-                                            className="mr-2 p-1 bg-green-500 text-white rounded w-20"
-                                        >
-                                            Aprobar
-                                        </button>
-                                        <button
-                                            onClick={() =>
-                                                rejectUser(
-                                                    user.email,
-                                                    user.name,
-                                                    user.lastName
-                                                )
-                                            }
-                                            className="p-1 bg-red-600 text-white rounded w-20"
-                                        >
-                                            Rechazar
-                                        </button>
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <p className="text-gray-600">
-                            No hay usuarios esperando autorización.
-                        </p>
-                    )}
-                </div>
-                {showMessage && (
-                    <p
-                        className={`${
-                            statusMessage.includes("éxito")
-                                ? "text-green-500"
-                                : "text-red-500"
-                        }`}
-                    >
-                        {statusMessage}
-                    </p>
-                )}
-            </div>
-        </div>
+                                    Aprobar
+                                </button>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p className="m-0 rounded-2xl bg-sage-bg px-5 py-6 text-center text-lg text-ink-muted">
+                    No hay usuarios esperando autorización.
+                </p>
+            )}
+            {showMessage && (
+                <Alert type={statusMessage.includes("éxito") ? "ok" : "error"}>{statusMessage}</Alert>
+            )}
+        </ModalShell>
     );
 };
 

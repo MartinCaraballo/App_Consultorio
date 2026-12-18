@@ -7,6 +7,7 @@ import MonthlyReservesModal from "@/app/components/Modals/monthly-reserves-modal
 import InfoModal from "@/app/components/Modals/info-modal";
 import axiosInstance from "../../utils/axios_instance";
 import LoadingComponent from "../components/loading/loading";
+import { Repeat } from "lucide-react";
 
 export default function ReservePage() {
     const [loading, setLoading] = useState(true);
@@ -84,8 +85,7 @@ export default function ReservePage() {
     };
 
     // Handle room selection in combobox.
-    const handleChangeRoom = (event: any) => {
-        const value = event.currentTarget.value.toString().split(" ")[1];
+    const handleChangeRoom = (value: any) => {
         setSelectedRoom(value);
         clearHoursToReserve();
         setLoadingReserves(true);
@@ -206,96 +206,105 @@ export default function ReservePage() {
         return <div>{<LoadingComponent />}</div>;
     }
 
+    const selectedDayLabel = `${daysNameOfWeek[selectedDayDate.getDay()]} ${selectedDayDate.getDate()}`;
+
     return (
-        <main className="h-screen bg-gray-600 px-4 pb-[9.5rem]">
-            <h1 className="py-4 font-bold text-2xl text-white sm:text-3xl">
-                Reservar un consultorio
-            </h1>
-            <div className="rounded-lg bg-white h-full overflow-y-auto">
-                <div className="flex justify-center p-2 border-gray-300 rounded-lg">
-                    <div className="inline-flex overflow-x-auto max-w-full font-bold">
-                        {weekDates.map((day, index) => {
-                            const dayDate = new Date(day[0], day[1] - 1, day[2]);
-                            const weekDayIndex = dayDate.getDay();
-                            return (
-                                <div
-                                    key={index}
-                                    onClick={() => {
-                                        setSelectedDayIndex(weekDayIndex);
-                                        setSelectedDayDate(dayDate);
-                                        clearHoursToReserve();
-                                        setLoadingReserves(true);
-                                        fetchReserves(
-                                            selectedRoom,
-                                            weekDayIndex,
-                                            formatDate(dayDate)
-                                        );
-                                    }}
-                                    className={`flex-shrink-0 w-28 text-center py-2 cursor-pointer ${
-                                        selectedDayDate.getDate() ===
-                                        dayDate.getDate()
-                                            ? "bg-gray-700 text-white"
-                                            : "text-gray-700"
-                                    } rounded-lg transition-colors duration-300`}
-                                >
-                                    {`${
-                                        daysNameOfWeek[weekDayIndex]
-                                    } ${dayDate.getDate()}`}
-                                </div>
-                            );
-                        })}
-                    </div>
+        <main className="page-wrap flex flex-col gap-7">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="flex flex-col gap-1.5">
+                    <h1 className="page-title">Reservar un consultorio</h1>
+                    <p className="page-sub">Elegí el día, el consultorio y tocá las horas que necesitás.</p>
                 </div>
-                {loadingReserves && (
-                    <div className="fixed inset-0 flex items-center justify-center z-50">
-                        {<LoadingComponent />}
-                    </div>
+                {!editingReserve && (
+                    <button onClick={openMonthlyModal} className="btn-outline w-full sm:w-auto">
+                        <Repeat className="h-[22px] w-[22px]" aria-hidden="true"/>
+                        Hacer una reserva mensual
+                    </button>
                 )}
-                <div
-                    className={`px-4 flex flex-wrap ${
-                        editingReserve ? "justify-evenly" : ""
-                    } justify-around`}
-                >
-                    <div className="py-1 font-bold text-lg">
-                        <select
-                            className="block px-3 py-2 bg-gray-700 rounded-lg text-lg text-white border border-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-700"
-                            id="combobox"
-                            value={`Consultorio ${selectedRoom}`}
-                            onChange={handleChangeRoom}
-                        >
-                            {rooms.map((option) => (
-                                <option
-                                    key={option}
-                                >{`Consultorio ${option}`}</option>
-                            ))}
-                        </select>
-                    </div>
-                    {!editingReserve && (
-                        <div className="mb-4">
+            </div>
+
+            {/* Paso 1: día */}
+            <section className="flex flex-col gap-3">
+                <h2 className="step"><span className="step-num">1</span>Día</h2>
+                <div className="grid grid-cols-3 gap-2.5 sm:flex sm:overflow-x-auto sm:pb-1">
+                    {weekDates.map((day, index) => {
+                        const dayDate = new Date(day[0], day[1] - 1, day[2]);
+                        const weekDayIndex = dayDate.getDay();
+                        const isSelected = selectedDayDate.getDate() === dayDate.getDate();
+                        return (
                             <button
-                                onClick={openMonthlyModal}
-                                className="px-4 py-2 bg-gray-700 text-white font-semibold rounded-lg hover:bg-gray-800 transition"
+                                key={index}
+                                aria-pressed={isSelected}
+                                onClick={() => {
+                                    setSelectedDayIndex(weekDayIndex);
+                                    setSelectedDayDate(dayDate);
+                                    clearHoursToReserve();
+                                    setLoadingReserves(true);
+                                    fetchReserves(
+                                        selectedRoom,
+                                        weekDayIndex,
+                                        formatDate(dayDate)
+                                    );
+                                }}
+                                className={`flex min-h-[76px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border-[1.5px] px-3.5 py-2 transition-colors sm:min-w-[108px] sm:flex-none ${
+                                    isSelected
+                                        ? "border-brand bg-brand text-white"
+                                        : "border-sage-line bg-white text-ink hover:border-brand"
+                                }`}
                             >
-                                Hacer una Reserva Mensual
+                                <span className="text-[15px] font-semibold">{daysNameOfWeek[weekDayIndex]}</span>
+                                <span className="text-[26px] font-extrabold leading-none">{dayDate.getDate()}</span>
                             </button>
-                        </div>
-                    )}
-                    {editingReserve && (
-                        <button
-                            onClick={openModal}
-                            className="py-1 bg-green-500 rounded-full px-2 font-bold text-lg border-2 border-green-800"
-                            disabled={!editingReserve}
-                        >
-                            CONFIRMAR RESERVA
-                        </button>
-                    )}
+                        );
+                    })}
                 </div>
-                <div className="grid place-items-center sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 py-2 overflow-y-auto max-h-[80vg]">
+            </section>
+
+            {loadingReserves && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-sage-bg/60">
+                    {<LoadingComponent />}
+                </div>
+            )}
+
+            {/* Paso 2: consultorio */}
+            <section className="flex flex-col gap-3">
+                <h2 className="step"><span className="step-num">2</span>Consultorio</h2>
+                <div className="flex flex-wrap gap-2.5">
+                    {rooms.map((option) => {
+                        const isSelected = String(option) === String(selectedRoom);
+                        return (
+                            <button
+                                key={option}
+                                aria-pressed={isSelected}
+                                onClick={() => handleChangeRoom(option)}
+                                className={`chip min-h-[52px] px-5 text-[17px] ${isSelected ? "chip-on" : ""}`}
+                            >
+                                {`Consultorio ${option}`}
+                            </button>
+                        );
+                    })}
+                </div>
+            </section>
+
+            {/* Paso 3: horas */}
+            <section className="flex flex-col gap-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="step">
+                        <span className="step-num">3</span>
+                        <span>{`Horas del ${selectedDayLabel} · Consultorio ${selectedRoom}`}</span>
+                    </h2>
+                    <div className="flex flex-wrap gap-x-3.5 gap-y-1.5 text-[15px] text-ink-muted">
+                        <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded border-[1.5px] border-[#B9C4BE] bg-white"/>Libre</span>
+                        <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded bg-brand"/>Elegida por vos</span>
+                        <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded bg-[#D9DFDA]"/>Ocupada</span>
+                        <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded border-[1.5px] border-mine-line bg-[#F6D9B8]"/>Podés cancelarla</span>
+                    </div>
+                </div>
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-3">
                     {reserveCards.map((reserve) => {
                         const startTime = new Date();
                         startTime.setHours(reserve.startTime[0]);
                         startTime.setMinutes(reserve.startTime[1]);
-
                         const endTime = new Date();
                         endTime.setHours(reserve.endTime[0]);
                         endTime.setMinutes(reserve.endTime[1]);
@@ -319,7 +328,24 @@ export default function ReservePage() {
                         );
                     })}
                 </div>
-            </div>
+            </section>
+
+            {/* Barra para confirmar: aparece al elegir horas */}
+            {editingReserve && (
+                <div className="sticky bottom-[92px] z-30 flex flex-wrap items-center justify-between gap-3 rounded-[18px] bg-ink py-3.5 pl-5 pr-3.5 text-white shadow-[0_12px_32px_rgba(23,37,31,0.28)] md:bottom-4">
+                    <span className="text-lg font-semibold">
+                        {hoursToReserve.length === 1 ? "1 hora elegida" : `${hoursToReserve.length} horas elegidas`}
+                    </span>
+                    <button
+                        onClick={openModal}
+                        className="btn w-full border-[#3DDC97] bg-[#3DDC97] font-extrabold text-[#0B2A1F] hover:border-[#2fc884] hover:bg-[#2fc884] sm:w-auto"
+                        disabled={!editingReserve}
+                    >
+                        Confirmar reserva
+                    </button>
+                </div>
+            )}
+
             <ConfirmReserveModal
                 isOpen={isModalOpen}
                 onClose={closeModal}

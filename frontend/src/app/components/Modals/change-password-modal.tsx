@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import axiosInstance from "@/utils/axios_instance";
-import { faL } from "@fortawesome/free-solid-svg-icons";
+import ModalShell from "@/app/components/ui/modal-shell";
+import Alert from "@/app/components/ui/alert";
+import Spinner from "@/app/components/ui/spinner";
+import { Lock } from "lucide-react";
 
 interface ChangePasswordModalProps {
     isOpen: boolean;
@@ -62,116 +65,74 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
         setConfirmPassword("");
     };
 
+    if (!isOpen) return null;
+
     return (
-        isOpen && (
-            <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
-                <div className="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full">
-                    <h2 className="text-lg font-bold mb-4">
-                        Cambiar Contraseña
-                    </h2>
-                    <form onSubmit={handleSubmit}>
-                        <div className="mb-4">
-                            <label
-                                className="block text-sm font-medium mb-1"
-                                htmlFor="current-password"
-                            >
-                                Contraseña Actual
-                            </label>
-                            <input
-                                type="password"
-                                id="current-password"
-                                value={currentPassword}
-                                onChange={(e) =>
-                                    setCurrentPassword(e.target.value)
-                                }
-                                className="border border-gray-300 p-2 rounded w-full"
-                                required
-                            />
-                        </div>
-                        <div className="mb-4">
-                            <label
-                                className="block text-sm font-medium mb-1"
-                                htmlFor="new-password"
-                            >
-                                Nueva Contraseña
-                            </label>
-                            <input
-                                type="password"
-                                id="new-password"
-                                value={newPassword}
-                                onChange={(e) => setNewPassword(e.target.value)}
-                                className="border border-gray-300 p-2 rounded w-full"
-                                required
-                            />
-                        </div>
-                        <div className="mb-4">
-                            <label
-                                className="block text-sm font-medium mb-1"
-                                htmlFor="confirm-password"
-                            >
-                                Confirmar Nueva Contraseña
-                            </label>
-                            <input
-                                type="password"
-                                id="confirm-password"
-                                value={confirmPassword}
-                                onChange={(e) =>
-                                    setConfirmPassword(e.target.value)
-                                }
-                                className="border border-gray-300 p-2 rounded w-full"
-                                required
-                            />
-                        </div>
-                        {message && (
-                            <div
-                                className={`mb-4 p-2 rounded ${
-                                    messageType === "success"
-                                        ? "bg-green-100 text-green-700"
-                                        : "bg-red-100 text-red-700"
-                                }`}
-                            >
-                                {message}
-                            </div>
-                        )}
-                        <div className="flex justify-end">
-                            <button
-                                type="button"
-                                onClick={onClose}
-                                className="mr-2 px-4 py-2 bg-gray-300 text-gray-800 rounded"
-                            >
-                                Cancelar
-                            </button>
-                            <button
-                                type="submit"
-                                className="flex px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                            >
-                                {loading && (
-                                    <svg
-                                        className="animate-spin h-5 w-5 mr-3"
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <circle
-                                            className="opacity-25"
-                                            cx="12"
-                                            cy="12"
-                                            r="10"
-                                            stroke="currentColor"
-                                            strokeWidth="4"
-                                        ></circle>
-                                        <path
-                                            className="opacity-75"
-                                            fill="currentColor"
-                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                        ></path>
-                                    </svg>
-                                )}
-                                {!loading ? "Cambiar" : "Procesando..."}
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        )
+        <ModalShell
+            title="Cambiar contraseña"
+            subtitle="Escribí la actual y después la nueva dos veces."
+            icon={Lock}
+            onClose={onClose}
+            maxWidth="sm:max-w-[520px]"
+            footer={
+                <>
+                    <button type="button" onClick={onClose} className="btn-secondary flex-1 sm:flex-none">
+                        Cancelar
+                    </button>
+                    <button type="submit" form="change-password-form" className="btn-primary flex-1 sm:min-w-[200px] sm:flex-none">
+                        {loading && <Spinner/>}
+                        {!loading ? "Cambiar" : "Procesando..."}
+                    </button>
+                </>
+            }
+        >
+            <form id="change-password-form" onSubmit={handleSubmit} className="flex flex-col gap-[18px]">
+                <label htmlFor="current-password" className="field-label">
+                    Contraseña actual
+                    <input
+                        type="password"
+                        id="current-password"
+                        autoComplete="current-password"
+                        className="field-input"
+                        value={currentPassword}
+                        onChange={(e) =>
+                            setCurrentPassword(e.target.value)
+                        }
+                        required
+                    />
+                </label>
+                <div className="h-px bg-sage-line2"/>
+                <label htmlFor="new-password" className="field-label">
+                    Nueva contraseña
+                    <input
+                        type="password"
+                        id="new-password"
+                        autoComplete="new-password"
+                        className="field-input"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        required
+                    />
+                </label>
+                <label htmlFor="confirm-password" className="field-label">
+                    Confirmar nueva contraseña
+                    <input
+                        type="password"
+                        id="confirm-password"
+                        autoComplete="new-password"
+                        className="field-input"
+                        value={confirmPassword}
+                        onChange={(e) =>
+                            setConfirmPassword(e.target.value)
+                        }
+                        required
+                    />
+                </label>
+                {message && (
+                    <Alert type={messageType === "success" ? "ok" : "error"}>{message}</Alert>
+                )}
+            </form>
+        </ModalShell>
     );
 };
 

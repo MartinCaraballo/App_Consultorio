@@ -3,6 +3,9 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import axiosInstance from "@/utils/axios_instance";
+import AuthLayout from "@/app/components/ui/auth-layout";
+import Alert from "@/app/components/ui/alert";
+import Spinner from "@/app/components/ui/spinner";
 
 export default function RegisterPage() {
     const router = useRouter();
@@ -63,178 +66,94 @@ export default function RegisterPage() {
     }
 
     return (
-        <main className="flex items-center justify-center h-screen">
-            <div className="flex min-h-3/4 min-w-96 flex-col justify-center px-6 py-12 lg:px-8 rounded-xl border-2 border-gray-200">
-                <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-                    <h2 className="mt-10 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900">
-                        Crear una cuenta
-                    </h2>
+        <AuthLayout maxWidth="max-w-[480px]">
+            <form
+                className="flex flex-col gap-4"
+                onSubmit={handleSubmit}
+                method="POST"
+            >
+                <h1 className="page-title mb-1.5">Crear una cuenta</h1>
+                <div className="flex flex-wrap gap-3.5">
+                <label htmlFor="name" className="field-label flex-[1_1_180px]">
+                        Nombre
+                        <input
+                            id="name"
+                            name="name"
+                            type="text"
+                            placeholder="Nombre"
+                            autoComplete="given-name"
+                            required
+                            className="field-input"
+                        />
+                    </label>
+                <label htmlFor="lastname" className="field-label flex-[1_1_180px]">
+                        Apellido
+                        <input
+                            id="lastname"
+                            name="lastname"
+                            type="text"
+                            placeholder="Apellido"
+                            autoComplete="family-name"
+                            required
+                            className="field-input"
+                        />
+                    </label>
                 </div>
-
-                <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-                    <form
-                        className="space-y-6"
-                        onSubmit={handleSubmit}
-                        method="POST"
-                    >
-                        <div>
-                            <label
-                                htmlFor="name"
-                                className="block text-sm font-medium leading-6 text-gray-900"
-                            >
-                                Nombre
-                            </label>
-                            <div className="mt-2">
-                                <input
-                                    id="name"
-                                    name="name"
-                                    type="text"
-                                    placeholder="Nombre"
-                                    required
-                                    className="pl-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label
-                                htmlFor="lastname"
-                                className="block text-sm font-medium leading-6 text-gray-900"
-                            >
-                                Apellido
-                            </label>
-                            <div className="mt-2">
-                                <input
-                                    id="lastname"
-                                    name="lastname"
-                                    type="text"
-                                    placeholder="Apellido"
-                                    required
-                                    className="pl-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label
-                                htmlFor="phone-number"
-                                className="block text-sm font-medium leading-6 text-gray-900"
-                            >
-                                Número de Teléfono
-                            </label>
-                            <div className="mt-2">
-                                <input
-                                    id="phone-number"
-                                    name="phone-number"
-                                    type="number"
-                                    placeholder="091 234 567"
-                                    autoComplete="phone-number"
-                                    required
-                                    className="pl-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label
-                                htmlFor="email"
-                                className="block text-sm font-medium leading-6 text-gray-900"
-                            >
-                                Correo electrónico
-                            </label>
-                            <div className="mt-2">
-                                <input
-                                    id="email"
-                                    name="email"
-                                    type="email"
-                                    placeholder="ejemplo@dominio.com"
-                                    autoComplete="email"
-                                    required
-                                    className="pl-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            <div className="flex items-center justify-between">
-                                <label
-                                    htmlFor="password"
-                                    className="block text-sm font-medium leading-6 text-gray-900"
-                                >
-                                    Contraseña
-                                </label>
-                            </div>
-                            <div className="mt-2">
-                                <input
-                                    id="password"
-                                    name="password"
-                                    type="password"
-                                    placeholder="Contraseña"
-                                    autoComplete="current-password"
-                                    required
-                                    className="pl-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            <div className="flex items-center justify-between">
-                                <label
-                                    htmlFor="confirm-password"
-                                    className="block text-sm font-medium leading-6 text-gray-900"
-                                >
-                                    Confirmar contraseña
-                                </label>
-                            </div>
-                            <div className="mt-2">
-                                <input
-                                    id="confirm-password"
-                                    name="confirm-password"
-                                    type="password"
-                                    placeholder="Confirmar Contraseña"
-                                    autoComplete="current-password"
-                                    required
-                                    className="pl-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            <button
-                                type="submit"
-                                className="mt-10 flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                            >
-                                {loading && (
-                                    <svg
-                                        className="animate-spin h-5 w-5 mr-3 ..."
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <circle
-                                            className="opacity-25"
-                                            cx="12"
-                                            cy="12"
-                                            r="10"
-                                            stroke="currentColor"
-                                            strokeWidth="4"
-                                        ></circle>
-                                        <path
-                                            className="opacity-75"
-                                            fill="currentColor"
-                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                        ></path>
-                                    </svg>
-                                )}
-                                {!loading ? "Registrarse" : "Procesando..."}
-                            </button>
-                        </div>
-                    </form>
-                    {error && (
-                        <div className="mt-4 p-4 bg-red-100 text-red-700 border border-red-300 rounded">
-                            <p>{error}</p>
-                        </div>
-                    )}
-                </div>
-            </div>
-        </main>
+                <label htmlFor="phone-number" className="field-label">
+                    Número de teléfono
+                    <input
+                        id="phone-number"
+                        name="phone-number"
+                        type="number"
+                        placeholder="091 234 567"
+                        autoComplete="tel"
+                        required
+                        className="field-input"
+                    />
+                    <span className="field-hint">Celular que empiece con 09 (9 números)</span>
+                </label>
+                <label htmlFor="email" className="field-label">
+                    Correo electrónico
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        placeholder="ejemplo@dominio.com"
+                        autoComplete="email"
+                        required
+                        className="field-input"
+                    />
+                </label>
+                <label htmlFor="password" className="field-label">
+                    Contraseña
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        placeholder="Contraseña"
+                        autoComplete="new-password"
+                        required
+                        className="field-input"
+                    />
+                </label>
+                <label htmlFor="confirm-password" className="field-label">
+                    Confirmar contraseña
+                    <input
+                        id="confirm-password"
+                        name="confirm-password"
+                        type="password"
+                        placeholder="Repetí la contraseña"
+                        autoComplete="new-password"
+                        required
+                        className="field-input"
+                    />
+                </label>
+                {error && <Alert type="error">{error}</Alert>}
+                <button type="submit" className="btn-primary mt-1 min-h-[58px] text-lg">
+                    {loading && <Spinner/>}
+                    {!loading ? "Registrarse" : "Procesando..."}
+                </button>
+            </form>
+        </AuthLayout>
     );
 }

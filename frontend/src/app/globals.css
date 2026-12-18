@@ -2,32 +2,104 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+/* ---------- Base ---------- */
+@layer base {
+  html,
+  body {
+    @apply bg-sage-bg text-ink antialiased;
+  }
+  a {
+    @apply text-brand hover:text-brand-dark;
+  }
 }
 
-/*@media (prefers-color-scheme: dark) {*/
-/*  :root {*/
-/*    --foreground-rgb: 255, 255, 255;*/
-/*    --background-start-rgb: 35, 35, 35;*/
-/*    --background-end-rgb: 90, 90, 90;*/
-/*  }*/
-/*}*/
+/* ---------- Componentes reutilizables del rediseño ---------- */
+@layer components {
+  /* Contenedor de página */
+  .page-wrap {
+    @apply mx-auto w-full max-w-[1180px] px-5 pb-32 pt-8 sm:px-6 md:pb-14;
+  }
+  .page-title {
+    @apply m-0 text-[30px] font-extrabold leading-tight tracking-tight text-ink sm:text-[34px];
+  }
+  .page-sub {
+    @apply m-0 text-lg text-ink-muted;
+  }
 
-/*body {*/
-/*  color: rgb(var(--foreground-rgb));*/
-/*  background: radial-gradient(*/
-/*      circle at center,*/
-/*      transparent,*/
-/*      rgb(var(--background-start-rgb))*/
-/*    )*/
-/*    rgb(var(--background-end-rgb));*/
-/*}*/
+  /* Botones */
+  .btn {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl border-[1.5px] px-5 text-[17px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply btn border-brand bg-brand font-extrabold text-white hover:border-brand-dark hover:bg-brand-dark;
+  }
+  .btn-secondary {
+    @apply btn border-sage-field bg-white text-ink hover:bg-sage-panel;
+  }
+  .btn-outline {
+    @apply btn border-brand bg-white text-brand hover:bg-brand-soft;
+  }
+  .btn-danger {
+    @apply btn border-danger bg-white text-danger hover:bg-danger-soft;
+  }
+  .btn-sm {
+    @apply min-h-[46px] rounded-xl px-4 text-base;
+  }
 
-/*@layer utilities {*/
-/*  .text-balance {*/
-/*    text-wrap: balance;*/
-/*  }*/
-/*}*/
+  /* Opciones tipo botón (día, consultorio, hora) */
+  .chip {
+    @apply min-h-[50px] rounded-2xl border-[1.5px] border-sage-line bg-white px-4 text-base font-bold text-ink transition-colors hover:border-brand;
+  }
+  .chip-on {
+    @apply border-brand bg-brand text-white hover:border-brand;
+  }
+
+  /* Pasos numerados */
+  .step {
+    @apply m-0 flex items-center gap-2.5 text-[17px] font-bold text-ink;
+  }
+  .step-num {
+    @apply grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand text-[15px] font-bold text-white;
+  }
+
+  /* Tarjetas */
+  .card {
+    @apply rounded-[18px] border-[1.5px] border-sage-line bg-white;
+  }
+
+  /* Formularios */
+  .field-label {
+    @apply flex flex-col gap-1.5 text-base font-bold text-ink-muted;
+  }
+  .field-input {
+    @apply min-h-[54px] w-full rounded-xl border-[1.5px] border-sage-field bg-white px-3.5 text-[17px] font-medium text-ink outline-none placeholder:font-normal placeholder:text-[#7A8781] focus:border-brand focus:ring-2 focus:ring-brand/20;
+  }
+  .field-hint {
+    @apply text-sm font-medium text-ink-muted;
+  }
+
+  /* Avisos */
+  .alert-ok {
+    @apply flex items-center gap-2.5 rounded-2xl bg-brand-soft px-4 py-3.5 text-base font-semibold text-brand-ink;
+  }
+  .alert-err {
+    @apply flex items-center gap-2.5 rounded-2xl bg-danger-soft px-4 py-3.5 text-base font-semibold text-danger-ink;
+  }
+
+  /* Tablas de datos */
+  .data-table {
+    @apply w-full min-w-[520px] border-separate border-spacing-0 overflow-hidden rounded-[14px] border border-sage-line bg-white text-left;
+  }
+  .data-table th {
+    @apply border-b border-sage-line2 bg-sage-panel px-4 py-3 text-sm font-bold text-ink-muted;
+  }
+  .data-table td {
+    @apply border-b border-sage-line2 px-4 py-3.5 text-base text-ink;
+  }
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .pill-monthly {
+    @apply rounded-full bg-brand-soft px-2.5 py-1 text-sm font-bold text-brand;
+  }
+}

@@ -29,38 +29,51 @@ export default function HourPanel() {
         );
     }, []);
 
+    const maxHours = weekCost
+        ? Math.max(1, ...weekCost.weekDays.map((d) => d.hoursCount))
+        : 1;
+
     return (
-        <main className="h-screen bg-gray-600 px-4 pb-[16.3rem]">
-            <h1 className="py-4 font-bold text-3xl text-white">
-                Panel de Horas
-            </h1>
+        <main className="page-wrap flex flex-col gap-6">
+            <div className="flex flex-col gap-1.5">
+                <h1 className="page-title">Panel de horas</h1>
+                <p className="page-sub">Cuántas horas usaste y cuánto llevás gastado.</p>
+            </div>
             {loading && (
-                <div className="fixed inset-0 flex items-center justify-center z-50">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-sage-bg/60">
                     {<LoadingComponent />}
                 </div>
             )}
-
-            <div className="rounded-lg bg-white h-full overflow-y-auto">
-                <div className="grid place-items-center grid-cols-1 py-2 overflow-y-auto">
-                    {weekCost &&
-                        weekCost.weekDays.map((day, index) => (
-                            <HourPanelCard
-                                key={index}
-                                day={new Date(day.date[0], day.date[1] - 1, day.date[2])}
-                                hourCuantity={day.hoursCount}
-                            />
-                        ))}
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-3.5">
+                <div className="flex flex-col gap-2 rounded-[18px] bg-brand p-[22px] text-white">
+                    <span className="text-base font-semibold text-brand-light">Total de horas (semana)</span>
+                    <span className="text-[40px] font-extrabold leading-none tabular-nums">
+                        {`${weekCost ? weekCost.totalHours : 0} hs`}
+                    </span>
+                </div>
+                <div className="card flex flex-col gap-2 p-[22px]">
+                    <span className="text-base font-semibold text-ink-muted">Costo total (semana)</span>
+                    <span className="text-[40px] font-extrabold leading-none tabular-nums">
+                        {`$${weekCost ? weekCost.totalCost : 0}`}
+                    </span>
+                </div>
+                <div className="card flex flex-col gap-2 p-[22px]">
+                    <span className="text-base font-semibold text-ink-muted">Costo total (mes)</span>
+                    <span className="text-[40px] font-extrabold leading-none tabular-nums">{`$${monthCost}`}</span>
                 </div>
             </div>
-            <div className="absolute bottom-[80px] left-4 right-4 bg-white flex flex-col items-center py-1 h-24 rounded-lg font-bold text-lg">
-                <p>{`Total de horas: ${
-                    weekCost ? weekCost.totalHours : 0
-                } hs`}</p>
-                <p>{`Costo total (semana): $${
-                    weekCost ? weekCost.totalCost : 0
-                }`}</p>
-                <p>{`Costo total (mes): $${monthCost}`}</p>
-            </div>
+            <section className="card flex flex-col px-5 pb-2.5 pt-1 sm:px-[22px]">
+                <h2 className="my-3.5 text-xl font-extrabold">Horas por día de esta semana</h2>
+                {weekCost &&
+                    weekCost.weekDays.map((day, index) => (
+                        <HourPanelCard
+                            key={index}
+                            day={new Date(day.date[0], day.date[1] - 1, day.date[2])}
+                            hourCuantity={day.hoursCount}
+                            maxHours={maxHours}
+                        />
+                    ))}
+            </section>
         </main>
     );
 }

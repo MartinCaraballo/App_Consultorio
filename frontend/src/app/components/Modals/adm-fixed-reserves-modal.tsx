@@ -5,8 +5,10 @@ import axiosInstance from "@/utils/axios_instance";
 import {TimeInput} from "@nextui-org/date-input";
 import {Time} from "@internationalized/date";
 import {MappedTimeValue, TimeValue} from "@react-types/datepicker";
-import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faClock} from "@fortawesome/free-solid-svg-icons";
+import {CalendarClock, Clock, Plus, TriangleAlert} from "lucide-react";
+import ModalShell from "@/app/components/ui/modal-shell";
+import Alert from "@/app/components/ui/alert";
+import Spinner from "@/app/components/ui/spinner";
 
 export const daysOfWeek = [
     "Lunes",
@@ -63,8 +65,7 @@ const FixedReserveModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
     }
 
     // Handle room selection in combobox.
-    const handleChangeRoom = (event: any) => {
-        const value = event.currentTarget.value.toString().split(" ")[1];
+    const handleChangeRoom = (value: any) => {
         setSelectedRoom(value);
         setReservedSlots([]);
         fetchReservedSlots(value, dayIndex);
@@ -162,158 +163,128 @@ const FixedReserveModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
 
     if (!isOpen) return null;
 
+    const timeInputClassNames = {
+        base: "flex flex-col gap-1.5",
+        label: "text-base font-bold text-ink-muted",
+        mainWrapper: "flex flex-col gap-1.5",
+        inputWrapper: "flex min-h-[54px] w-full items-center justify-between rounded-xl border-[1.5px] border-sage-field bg-white px-3.5",
+        input: "flex text-lg font-semibold tabular-nums text-ink",
+        segment: "rounded px-0.5 focus:bg-brand-soft focus:outline-none",
+        errorMessage: "alert-err mt-1 text-[15px]",
+    };
+
     return (
-        <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-50 z-50">
-            <div className="bg-white rounded-lg shadow-md w-full max-w-xl p-6 flex flex-col ">
-                <div className="flex justify-between items-center mb-4">
-                    <div className="flex items-center">
-                        <h1 className="text-2xl font-bold">
-                            Administración de Reservas Fijas
-                        </h1>
-                        <div className="pl-2">
-                            {loadingReserves && (
-                                <svg
-                                    className="animate-spin h-5 w-5 mr-3"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <circle
-                                        className="opacity-25"
-                                        cx="12"
-                                        cy="12"
-                                        r="10"
-                                        stroke="currentColor"
-                                        strokeWidth="4"
-                                    ></circle>
-                                    <path
-                                        className="opacity-75"
-                                        fill="currentColor"
-                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                    ></path>
-                                </svg>
-                            )}
-                        </div>
+        <ModalShell
+            title="Administración de reservas fijas"
+            subtitle="Horarios que se repiten todas las semanas."
+            icon={CalendarClock}
+            loading={loadingReserves}
+            onClose={onClose}
+            maxWidth="sm:max-w-[680px]"
+        >
+            <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+                <section className="flex flex-col gap-3">
+                    <h3 className="step"><span className="step-num">1</span>Día de la semana</h3>
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2">
+                        {daysOfWeek.map((d, index) => (
+                            <button
+                                type="button"
+                                key={d}
+                                aria-pressed={dayIndex === index}
+                                onClick={() => {
+                                    const selectedDayIndex = daysOfWeek.indexOf(d);
+                                    setDayIndex(selectedDayIndex);
+                                    setReservedSlots([]);
+                                    fetchReservedSlots(
+                                        selectedRoom,
+                                        selectedDayIndex
+                                    );
+                                }}
+                                className={`chip px-2 ${dayIndex === index ? "chip-on" : ""}`}
+                            >
+                                {d}
+                            </button>
+                        ))}
                     </div>
-                    <button
-                        onClick={onClose}
-                        className="text-gray-500 text-2xl hover:text-gray-700"
-                    >
-                        &times;
-                    </button>
-                </div>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <div>
-                        <label htmlFor="day" className="block text-gray-700">
-                            Día de la semana
-                        </label>
-                        <select
-                            id="day"
-                            value={daysOfWeek[dayIndex]}
-                            onChange={(e) => {
-                                const selectedDayIndex = daysOfWeek.indexOf(
-                                    e.target.value
-                                );
-                                setDayIndex(selectedDayIndex);
-                                setReservedSlots([]);
-                                fetchReservedSlots(
-                                    selectedRoom,
-                                    selectedDayIndex
-                                );
-                            }}
-                            className="mt-1 block w-full p-2 border border-gray-300 rounded"
-                        >
-                            {daysOfWeek.map((d) => (
-                                <option key={d} value={d}>
-                                    {d}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div>
-                        <label htmlFor="room" className="block text-gray-700">
-                            Consultorio
-                        </label>
-                        <select
-                            id="room"
-                            value={`Consultorio ${selectedRoom}`}
-                            onChange={handleChangeRoom}
-                            className="mt-1 block w-full p-2 border border-gray-300 rounded"
-                        >
-                            {rooms.map((c) => (
-                                <option key={c}>{`Consultorio ${c}`}</option>
-                            ))}
-                        </select>
-                    </div>
-                    <div>
-                        <p className="block text-gray-700">Horas reservadas:</p>
-                        <div className={`mt-2 max-h-24 ${!reserving ? 'lg:max-h-80' : ''} overflow-y-auto`}>
-                            {reservedSlots.length > 0 ? (
-                                <ul>
-                                    {reservedSlots.map((slot) => {
-                                        const startTime = new Date();
-                                        startTime.setHours(slot.startTime[0]);
-                                        startTime.setMinutes(slot.startTime[1]);
+                </section>
 
-                                        const endTime = new Date();
-                                        endTime.setHours(slot.endTime[0]);
-                                        endTime.setMinutes(slot.endTime[1]);
+                <section className="flex flex-col gap-3">
+                    <h3 className="step"><span className="step-num">2</span>Consultorio</h3>
+                    <div className="flex flex-wrap gap-2">
+                        {rooms.map((c) => (
+                            <button
+                                type="button"
+                                key={c}
+                                aria-pressed={String(selectedRoom) === String(c)}
+                                onClick={() => handleChangeRoom(c)}
+                                className={`chip ${String(selectedRoom) === String(c) ? "chip-on" : ""}`}
+                            >
+                                {`Consultorio ${c}`}
+                            </button>
+                        ))}
+                    </div>
+                </section>
 
-                                        return (
-                                            <li
-                                                key={slot.startTime.toString()}
-                                                className="flex items-center justify-between border-b py-2"
-                                            >
-                                                <span>
-                                                    {formatTime(startTime)} -{" "}
-                                                    {formatTime(endTime)}
-                                                </span>
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        handleCancel(
-                                                            slot.roomId,
-                                                            dayIndex,
-                                                            formatTime(
-                                                                startTime
-                                                            )
+                <section className="flex flex-col gap-2.5 rounded-[18px] border-[1.5px] border-sage-line p-4 sm:p-[18px]">
+                    <h3 className="m-0 mb-1 text-lg font-extrabold">
+                        {`Horarios reservados · ${daysOfWeek[dayIndex]}, Consultorio ${selectedRoom}`}
+                    </h3>
+                    <div className={`flex flex-col gap-2.5 ${reserving ? "max-h-48 overflow-y-auto" : ""}`}>
+                        {reservedSlots.length > 0 ? (
+                            <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+                                {reservedSlots.map((slot) => {
+                                    const startTime = new Date();
+                                    startTime.setHours(slot.startTime[0]);
+                                    startTime.setMinutes(slot.startTime[1]);
+
+                                    const endTime = new Date();
+                                    endTime.setHours(slot.endTime[0]);
+                                    endTime.setMinutes(slot.endTime[1]);
+
+                                    return (
+                                        <li
+                                            key={slot.startTime.toString()}
+                                            className="flex min-h-[64px] flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[14px] bg-sage-bg py-2 pl-4 pr-2"
+                                        >
+                                            <span className="flex items-center gap-2 whitespace-nowrap text-lg font-extrabold tabular-nums sm:gap-2.5 sm:text-xl">
+                                                <Clock className="h-[22px] w-[22px] text-brand" aria-hidden="true"/>
+                                                {formatTime(startTime)} – {formatTime(endTime)}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleCancel(
+                                                        slot.roomId,
+                                                        dayIndex,
+                                                        formatTime(
+                                                            startTime
                                                         )
-                                                    }
-                                                    className="text-red-500 hover:text-red-700 px-4"
-                                                >
-                                                    {loading && (
-                                                        <svg
-                                                            className="animate-spin h-5 w-5 mr-3 ..."
-                                                            viewBox="0 0 24 24"
-                                                        >
-                                                            <circle
-                                                                className="opacity-25"
-                                                                cx="164"
-                                                                cy="164"
-                                                                r="10"
-                                                                stroke="currentColor"
-                                                                strokeWidth="4"
-                                                            ></circle>
-                                                            <path
-                                                                className="opacity-75"
-                                                                fill="currentColor"
-                                                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                                            ></path>
-                                                        </svg>
-                                                    )}
-                                                    {!loading ? "Eliminar hora" : ""}
-                                                </button>
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
-                            ) : (
-                                <p className="text-gray-600">
-                                    No hay horarios reservados.
-                                </p>
-                            )}
-                        </div>
+                                                    )
+                                                }
+                                                className="btn-danger btn-sm whitespace-nowrap px-3"
+                                            >
+                                                {loading && <Spinner/>}
+                                                {!loading ? "Eliminar hora" : ""}
+                                            </button>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        ) : (
+                            <p className="m-0 py-2 text-base text-ink-muted">
+                                No hay horarios reservados.
+                            </p>
+                        )}
                     </div>
-                    {reserving && (
-                        <>
+                </section>
+
+                {reserving && (
+                    <section className="flex flex-col gap-4 rounded-[18px] bg-brand-softer p-4 sm:p-[18px]">
+                        <h3 className="m-0 flex items-center gap-2.5 text-lg font-extrabold text-brand-ink">
+                            <Plus className="h-[22px] w-[22px]" strokeWidth={2.4} aria-hidden="true"/>
+                            Agregar reserva
+                        </h3>
+                        <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3.5">
                             <TimeInput
                                 label="Hora de inicio"
                                 value={startHour}
@@ -321,8 +292,9 @@ const FixedReserveModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
                                     handleTimeChange(e, setStartHour);
                                 }}
                                 endContent={(
-                                    <FontAwesomeIcon icon={faClock}/>
+                                    <Clock className="h-5 w-5 text-ink-muted" aria-hidden="true"/>
                                 )}
+                                description="Entre las 07:00 y las 22:00"
                                 hourCycle={24}
                                 minValue={new Time(7)}
                                 maxValue={new Time(22)}
@@ -335,10 +307,7 @@ const FixedReserveModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
                                     }
                                     setInputsCorrect(true);
                                 }}
-                                classNames={{
-                                    base: "border rounded-lg border-2",
-                                    errorMessage: "border rounded-lg p-3 text-red-600 border-red-300 bg-red-100"
-                                }}
+                                classNames={{...timeInputClassNames, description: "field-hint"}}
                             />
                             <TimeInput
                                 label="Hora de fin"
@@ -347,8 +316,9 @@ const FixedReserveModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
                                     handleTimeChange(e, setEndHour);
                                 }}
                                 endContent={(
-                                    <FontAwesomeIcon icon={faClock}/>
+                                    <Clock className="h-5 w-5 text-ink-muted" aria-hidden="true"/>
                                 )}
+                                description="Entre las 08:00 y las 23:00"
                                 hourCycle={24}
                                 minValue={new Time(8)}
                                 maxValue={new Time(23)}
@@ -361,83 +331,55 @@ const FixedReserveModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
                                     }
                                     setInputsCorrect(true);
                                 }}
-                                classNames={{
-                                    base: "border rounded-lg border-2",
-                                    errorMessage: "border rounded-lg p-3 text-red-600 border-red-300 bg-red-100"
-                                }}
+                                classNames={{...timeInputClassNames, description: "field-hint"}}
                             />
-                            <div className="flex flex-row justify-end space-x-4">
-                                <button
-                                    className="flex bg-red-500 text-white py-2 px-4 rounded-lg hover:bg-red-700"
-                                    onClick={() => setReserving(false)}
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={!inputsCorrect}
-                                    className="flex bg-gray-700 text-white py-2 px-4 rounded-lg hover:bg-gray-800"
-                                >
-                                    {loading && (
-                                        <svg
-                                            className="animate-spin h-5 w-5 mr-3"
-                                            viewBox="0 0 24 24"
-                                        >
-                                            <circle
-                                                className="opacity-25"
-                                                cx="12"
-                                                cy="12"
-                                                r="10"
-                                                stroke="currentColor"
-                                                strokeWidth="4"
-                                            ></circle>
-                                            <path
-                                                className="opacity-75"
-                                                fill="currentColor"
-                                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                            ></path>
-                                        </svg>
-                                    )}
-                                    {!loading ? "Reservar" : "Procesando..."}
-                                </button>
-                            </div>
-                        </>
-                    )}
-                </form>
-                {
-                    !reserving && (
-                        <div className="flex items-center justify-center mt-4">
+                        </div>
+                        <div className="flex flex-wrap gap-2.5">
                             <button
-                                className="border-2 px-4 py-1 rounded-lg bg-gray-200 hover:bg-gray-300"
-                                onClick={() => setReserving(true)}
+                                type="button"
+                                className="btn-secondary flex-[1_1_140px]"
+                                onClick={() => setReserving(false)}
                             >
-                                Agregar reserva
+                                Cancelar
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={!inputsCorrect}
+                                className="btn-primary flex-[1_1_200px]"
+                            >
+                                {loading && <Spinner/>}
+                                {!loading ? "Reservar" : "Procesando..."}
                             </button>
                         </div>
+                    </section>
+                )}
+            </form>
+            {
+                !reserving && (
+                    <button
+                        type="button"
+                        className="btn-outline self-start"
+                        onClick={() => setReserving(true)}
+                    >
+                        <Plus className="h-[22px] w-[22px]" strokeWidth={2.4} aria-hidden="true"/>
+                        Agregar reserva
+                    </button>
+                )
+            }
+            {
+                status && (
+                    statusType === "warning" ? (
+                        <div role="status" className="flex items-start gap-2.5 rounded-2xl bg-mine-soft px-4 py-3.5 text-base font-semibold text-mine-ink">
+                            <TriangleAlert className="mt-0.5 h-[22px] w-[22px] shrink-0" aria-hidden="true"/>
+                            <span>{status}</span>
+                        </div>
+                    ) : (
+                        <Alert type={statusType === "success" ? "ok" : "error"}>{status}</Alert>
                     )
-                }
-                {
-                    status && (
-                        <p
-                            className={`mt-4 border rounded-lg p-3 ${statusType === "success"
-                                ? "text-green-600 border-green-300 bg-green-100"
-                                : ""
-                            } ${statusType === "warning"
-                                ? "text-yellow-600 border-yellow-300 bg-yellow-100"
-                                : ""
-                            } ${statusType === "error"
-                                ? "text-red-600 border-red-300 bg-red-100"
-                                : ""
-                            }`}
-                        >
-                            {status}
-                        </p>
-                    )
-                }
-            </div>
-        </div>
-    )
-        ;
+                )
+            }
+        </ModalShell>
+    );
 };
 
 export default FixedReserveModal;

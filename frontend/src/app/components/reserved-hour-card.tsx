@@ -25,20 +25,23 @@ const ReservedHourCard = (props: propsType) => {
         return `${hours}:${minutes}`;
     };
 
+    const dayName = weekDaysName[reserveDate.getDay() - 1] ?? "";
+
     return (
-        <main className="py-1">
-            <div
-                className="border-2 border-gray-950 rounded-lg flex flex-row items-center text-white justify-center bg-gray-700 w-72">
-                <div className="flex flex-col">
-                    <h1 className="font-bold text-3xl px-2 py-2">
-                        {`${formatTime(startTime)} - ${formatTime(endTime)}`}
-                    </h1>
-                    <p className="py-2 px-2 font-medium">
-                        {`${weekDaysName[reserveDate.getDay() - 1]} ${reserveDate.getDate()} - Consultorio ${props.room}`}
-                    </p>
-                </div>
+        <div className="card flex items-center gap-4 p-4">
+            <div className="flex h-[76px] w-[72px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[14px] bg-brand-soft text-brand">
+                <span className="text-[13px] font-bold uppercase tracking-wide">{dayName.slice(0, 3)}</span>
+                <span className="text-[28px] font-extrabold leading-none">{reserveDate.getDate()}</span>
             </div>
-        </main>
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="whitespace-nowrap text-[22px] font-extrabold tabular-nums">
+                    {`${formatTime(startTime)} – ${formatTime(endTime)}`}
+                </span>
+                <span className="text-base text-ink-muted">
+                    {`${dayName} ${reserveDate.getDate()} · Consultorio ${props.room}`}
+                </span>
+            </div>
+        </div>
     );
 }
 

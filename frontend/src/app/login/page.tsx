@@ -3,6 +3,9 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import axiosInstance from "@/utils/axios_instance";
+import AuthLayout from "@/app/components/ui/auth-layout";
+import Alert from "@/app/components/ui/alert";
+import Spinner from "@/app/components/ui/spinner";
 
 export default function LoginPage() {
     const router = useRouter();
@@ -37,113 +40,56 @@ export default function LoginPage() {
     }
 
     return (
-        <main className="flex items-center justify-center h-screen">
-            <div className="flex min-h-3/4 min-w-96 flex-col justify-center px-6 py-12 lg:px-8 rounded-xl border-2 border-gray-200">
-                <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-                    <h2 className="mt-10 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900">
-                        Inicia sesión en tu cuenta
-                    </h2>
-                </div>
-
-                <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-                    <form
-                        className="space-y-6"
-                        onSubmit={handleSubmit}
-                        method="POST"
+        <AuthLayout>
+            <form
+                className="flex flex-col gap-[18px]"
+                onSubmit={handleSubmit}
+                method="POST"
+            >
+                <h1 className="page-title mb-1.5">Iniciá sesión en tu cuenta</h1>
+                <label htmlFor="email" className="field-label">
+                    Correo electrónico
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        required
+                        className="field-input"
+                    />
+                </label>
+                <label htmlFor="password" className="field-label">
+                    Contraseña
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        autoComplete="current-password"
+                        required
+                        className="field-input"
+                    />
+                </label>
+                <a
+                    href={"/forgot-password"}
+                    className="-mt-1.5 flex min-h-[44px] items-center self-end text-base font-bold"
+                >
+                    ¿Olvidaste tu contraseña?
+                </a>
+                {error && <Alert type="error">{error}</Alert>}
+                <button type="submit" className="btn-primary min-h-[58px] text-lg">
+                    {loading && <Spinner/>}
+                    {!loading ? "Iniciar sesión" : "Procesando..."}
+                </button>
+                <p className="m-0 mt-2 text-center text-[17px] text-ink-muted">
+                    ¿No estás registrado?
+                    <a
+                        href="/register"
+                        className="pl-1 font-bold"
                     >
-                        <div>
-                            <label
-                                htmlFor="email"
-                                className="block text-sm font-medium leading-6 text-gray-900"
-                            >
-                                Correo electrónico
-                            </label>
-                            <div className="mt-2">
-                                <input
-                                    id="email"
-                                    name="email"
-                                    type="email"
-                                    autoComplete="email"
-                                    required
-                                    className="pl-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            <div className="flex items-center justify-between">
-                                <label
-                                    htmlFor="password"
-                                    className="block text-sm font-medium leading-6 text-gray-900"
-                                >
-                                    Contraseña
-                                </label>
-                                <div className="text-sm">
-                                    <a
-                                        href={"/forgot-password"}
-                                        className="font-semibold text-indigo-600 hover:text-indigo-500"
-                                    >
-                                        ¿Olvidaste tu contraseña?
-                                    </a>
-                                </div>
-                            </div>
-                            <div className="mt-2">
-                                <input
-                                    id="password"
-                                    name="password"
-                                    type="password"
-                                    autoComplete="current-password"
-                                    required
-                                    className="pl-1 block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            <button
-                                type="submit"
-                                className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                            >
-                                {loading && (
-                                    <svg
-                                        className="animate-spin h-5 w-5 mr-3 ..."
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <circle
-                                            className="opacity-25"
-                                            cx="12"
-                                            cy="12"
-                                            r="10"
-                                            stroke="currentColor"
-                                            strokeWidth="4"
-                                        ></circle>
-                                        <path
-                                            className="opacity-75"
-                                            fill="currentColor"
-                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                        ></path>
-                                    </svg>
-                                )}
-                                {!loading ? "Iniciar Sesión" : "Procesando..."}
-                            </button>
-                        </div>
-                    </form>
-                    {error && (
-                        <div className="mt-4 p-4 bg-red-100 text-red-700 border border-red-300 rounded">
-                            <p>{error}</p>
-                        </div>
-                    )}
-                    <p className="mt-10 text-center text-sm text-gray-500">
-                        ¿No estás registrado?
-                        <a
-                            href="/register"
-                            className="pl-1 font-semibold leading-6 text-indigo-600 hover:text-indigo-500"
-                        >
-                            Regístrate ahora!
-                        </a>
-                    </p>
-                </div>
-            </div>
-        </main>
+                        Regístrate ahora!
+                    </a>
+                </p>
+            </form>
+        </AuthLayout>
     );
 }

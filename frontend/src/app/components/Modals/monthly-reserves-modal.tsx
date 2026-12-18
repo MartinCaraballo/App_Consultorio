@@ -1,8 +1,9 @@
 'use client'
 
 import React, {useEffect, useState} from "react";
-import {Dialog} from '@headlessui/react'
-import {X} from 'lucide-react'
+import {Repeat, TriangleAlert} from 'lucide-react'
+import ModalShell from "@/app/components/ui/modal-shell";
+import Alert from "@/app/components/ui/alert";
 import {daysOfWeek} from "@/app/components/Modals/adm-fixed-reserves-modal";
 import axiosInstance from "@/utils/axios_instance";
 
@@ -42,8 +43,7 @@ export default function MonthlyReservesModal({isOpen, onClose}: {
     };
 
     // Handle room selection in combobox.
-    const handleChangeRoom = (event: any) => {
-        const value = event.currentTarget.value.toString().split(" ")[1];
+    const handleChangeRoom = (value: any) => {
         setSelectedRoom(value);
         // fetchReservedSlots(value, dayIndex);
     };
@@ -124,152 +124,129 @@ export default function MonthlyReservesModal({isOpen, onClose}: {
 
     if (!isOpen) return null;
 
+    const monthOptions = [
+        month_names[today.getMonth()],
+        month_names[(today.getMonth() + 1) % 12],
+    ];
+    const dayPlural = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábados"][dayIndex] ?? daysOfWeek[dayIndex];
+    const hoursText = selectedHours.length === 0
+        ? "ninguna hora todavía"
+        : `${selectedHours.length === 1 ? "1 hora" : `${selectedHours.length} horas`} por semana`;
+
     return (
-        <Dialog open={isOpen} onClose={onClose}
-                className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-            <div className="bg-white p-6 rounded-2xl shadow-xl w-full max-w-md lg:max-w-2xl">
-                <div className="flex justify-between items-center mb-4">
-                    <div className="flex flex-row">
-                        <h2 className="text-xl font-bold">Realizar una Reserva Mensual</h2>
-                        <div className="pl-2">
-                            {loading && (
-                                <svg
-                                    className="animate-spin h-5 w-5 mr-3"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <circle
-                                        className="opacity-25"
-                                        cx="12"
-                                        cy="12"
-                                        r="10"
-                                        stroke="currentColor"
-                                        strokeWidth="4"
-                                    ></circle>
-                                    <path
-                                        className="opacity-75"
-                                        fill="currentColor"
-                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                    ></path>
-                                </svg>
-                            )}
-                        </div>
+        <ModalShell
+            title="Hacer una reserva mensual"
+            subtitle="Las mismas horas, el mismo día, todas las semanas del mes."
+            icon={Repeat}
+            loading={loading}
+            onClose={onClose}
+            maxWidth="sm:max-w-[680px]"
+            footer={
+                <>
+                    <div className="flex basis-full flex-col gap-0.5">
+                        <span className="text-sm font-bold text-ink-muted">Vas a reservar</span>
+                        <span className="text-[17px] font-extrabold">
+                            {`${dayPlural} de ${selectedMonth.toLowerCase()} · Consultorio ${selectedRoom} · ${hoursText}`}
+                        </span>
                     </div>
-                    <button onClick={onClose}>
-                        <X className="w-5 h-5"/>
-                    </button>
-                </div>
-                <div className="mb-4">
-                    <label htmlFor="select-month" className="block text-sm font-medium text-gray-700 mb-1">
-                        Seleccione el mes
-                    </label>
-                    <select
-                        id="select-month"
-                        value={selectedMonth}
-                        onChange={(e) => setSelectedMonth(e.target.value)}
-                        className="w-full border-gray-300 p-2"
-                    >
-                        <option value={month_names[(today.getMonth())]}>{month_names[today.getMonth()]}</option>
-                        <option
-                            value={month_names[(today.getMonth() + 1) % 12]}>{month_names[(today.getMonth() + 1) % 12]}</option>
-                    </select>
-                </div>
-
-                <div className="mb-4">
-                    <label htmlFor="day" className="block text-sm font-medium text-gray-700 mb-1">
-                        Día de la semana
-                    </label>
-                    <select
-                        id="day"
-                        value={daysOfWeek[dayIndex]}
-                        onChange={(e) => {
-                            const selectedDayIndex = daysOfWeek.indexOf(
-                                e.target.value
-                            );
-                            setDayIndex(selectedDayIndex);
-                            // setReservedSlots([]);
-                            // fetchReservedSlots(
-                            //     selectedRoom,
-                            //     selectedDayIndex
-                            // );
-                        }}
-                        className="mt-1 block w-full p-2 border border-gray-300 rounded"
-                    >
-                        {daysOfWeek.map((d) => (
-                            <option key={d} value={d}>
-                                {d}
-                            </option>
-                        ))}
-                    </select>
-                </div>
-                <div>
-                    <label htmlFor="room" className="block text-gray-700">
-                        Consultorio
-                    </label>
-                    <select
-                        id="room"
-                        value={`Consultorio ${selectedRoom}`}
-                        onChange={handleChangeRoom}
-                        className="mt-1 block w-full p-2 border border-gray-300 rounded"
-                    >
-                        {rooms.map((c) => (
-                            <option key={c}>{`Consultorio ${c}`}</option>
-                        ))}
-                    </select>
-                </div>
-
-                <div className="mb-4 pt-4">
-                    <label className="block font-medium mb-1">Selecciona las horas</label>
-                    <div className="grid grid-cols-3 gap-2 lg:grid-cols-4 max-h-32 lg:max-h-60 overflow-y-auto">
-                        {hours.map(hour => {
-                            const nextDate = new Date();
-                            nextDate.setHours(hour.getHours() + 1);
-                            nextDate.setMinutes(0);
-                            return (
-                                <button
-                                    key={hour.getHours()}
-                                    onClick={() => toggleHour(hour)}
-                                    className={`p-4 rounded-md border text-sm text-center
-                    ${selectedHours.some(selectedHour => selectedHour.getHours() === hour.getHours()) ? 'bg-gray-600 text-white' : 'bg-gray-100 hover:bg-gray-200'}`}
-                                >
-                                    {formatTime(hour)} - {formatTime(nextDate)}
-                                </button>
-                            )
-                        })}
-                    </div>
-                </div>
-
-                <div className="flex justify-end gap-2 pt-4">
-                    <button onClick={onClose} className="px-4 py-2 rounded-md border hover:bg-gray-100">
+                    <button onClick={onClose} className="btn-secondary flex-1 sm:flex-none">
                         Cancelar
                     </button>
                     <button
                         onClick={postMonthlyReserves}
-                        className="px-4 py-2 rounded-md bg-gray-600 text-white hover:bg-gray-800 disabled:opacity-50"
+                        className="btn-primary flex-1 sm:min-w-[220px] sm:flex-none"
                         disabled={selectedHours.length === 0}
                     >
                         Reservar
                     </button>
-                </div>
-
-                {
-                    resultMessage && (
-                        <p
-                            className={`mt-4 border rounded-lg p-3 ${resultType === "success"
-                                ? "text-green-600 border-green-300 bg-green-100"
-                                : ""
-                            } ${resultType === "warning"
-                                ? "text-yellow-600 border-yellow-300 bg-yellow-100"
-                                : ""
-                            } ${resultType === "error"
-                                ? "text-red-600 border-red-300 bg-red-100"
-                                : ""
-                            }`}
+                </>
+            }
+        >
+            <section className="flex flex-col gap-3">
+                <h3 className="step"><span className="step-num">1</span>Mes</h3>
+                <div className="flex flex-wrap gap-2">
+                    {monthOptions.map((m) => (
+                        <button
+                            key={m}
+                            aria-pressed={selectedMonth === m}
+                            onClick={() => setSelectedMonth(m)}
+                            className={`chip ${selectedMonth === m ? "chip-on" : ""}`}
                         >
-                            {resultMessage}
-                        </p>
+                            {m}
+                        </button>
+                    ))}
+                </div>
+            </section>
+
+            <section className="flex flex-col gap-3">
+                <h3 className="step"><span className="step-num">2</span>Día de la semana</h3>
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2">
+                    {daysOfWeek.map((d, index) => (
+                        <button
+                            key={d}
+                            aria-pressed={dayIndex === index}
+                            onClick={() => {
+                                const selectedDayIndex = daysOfWeek.indexOf(d);
+                                setDayIndex(selectedDayIndex);
+                            }}
+                            className={`chip px-2 ${dayIndex === index ? "chip-on" : ""}`}
+                        >
+                            {d}
+                        </button>
+                    ))}
+                </div>
+            </section>
+
+            <section className="flex flex-col gap-3">
+                <h3 className="step"><span className="step-num">3</span>Consultorio</h3>
+                <div className="flex flex-wrap gap-2">
+                    {rooms.map((c) => (
+                        <button
+                            key={c}
+                            aria-pressed={String(selectedRoom) === String(c)}
+                            onClick={() => handleChangeRoom(c)}
+                            className={`chip ${String(selectedRoom) === String(c) ? "chip-on" : ""}`}
+                        >
+                            {`Consultorio ${c}`}
+                        </button>
+                    ))}
+                </div>
+            </section>
+
+            <section className="flex flex-col gap-3">
+                <h3 className="step"><span className="step-num">4</span>Horas</h3>
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-2">
+                    {hours.map(hour => {
+                        const nextDate = new Date();
+                        nextDate.setHours(hour.getHours() + 1);
+                        nextDate.setMinutes(0);
+                        const isOn = selectedHours.some(selectedHour => selectedHour.getHours() === hour.getHours());
+                        return (
+                            <button
+                                key={hour.getHours()}
+                                aria-pressed={isOn}
+                                onClick={() => toggleHour(hour)}
+                                className={`chip px-1.5 tabular-nums ${isOn ? "chip-on" : ""}`}
+                            >
+                                {formatTime(hour)} – {formatTime(nextDate)}
+                            </button>
+                        )
+                    })}
+                </div>
+            </section>
+
+            {
+                resultMessage && (
+                    resultType === "warning" ? (
+                        <div role="status" className="flex items-start gap-2.5 rounded-2xl bg-mine-soft px-4 py-3.5 text-base font-semibold text-mine-ink">
+                            <TriangleAlert className="mt-0.5 h-[22px] w-[22px] shrink-0" aria-hidden="true"/>
+                            <span>{resultMessage}</span>
+                        </div>
+                    ) : (
+                        <Alert type={resultType === "success" ? "ok" : "error"}>{resultMessage}</Alert>
                     )
-                }
-            </div>
-        </Dialog>
+                )
+            }
+        </ModalShell>
     )
 }

@@ -1,9 +1,8 @@
 import axiosInstance from "@/utils/axios_instance";
 import {useState} from "react";
-import {Dialog} from '@headlessui/react'
 import React from "react";
-import LoadingComponent from "../loading/loading";
-import {X} from "lucide-react";
+import ModalShell from "@/app/components/ui/modal-shell";
+import {FileText} from "lucide-react";
 
 const HoursReportModal = ({isOpen, onClose}: { isOpen: boolean, onClose: () => void }) => {
 
@@ -78,86 +77,73 @@ const HoursReportModal = ({isOpen, onClose}: { isOpen: boolean, onClose: () => v
     if (!isOpen) return null;
 
     return (
-        <Dialog open={isOpen} onClose={onClose}
-                className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-            <div className="bg-white p-6 rounded-2xl shadow-xl w-full md:max-w-screen-md lg:max-w-screen-xl h-2/3 overflow-y-auto">
-                {loading && (
-                    <div>{<LoadingComponent/>}</div>
-                )}
-                <div className="flex justify-end mb-4">
-                    <button onClick={onClose}>
-                        <X className="w-5 h-5"/>
-                    </button>
-                </div>
-                <div className="grid py-2 sm:grid-cols-1 md:grid-cols-2">
-                    <div className="flex flex-row font-bold text-gray-700 items-center justify-self-center py-2">
-                        <p className="pr-4">Desde:</p>
-                        <input
-                            type="date"
-                            className="rounded-lg border-2 border-gray-300"
-                            value={`${formatDate(selectedStartDate)}`}
-                            onChange={handleStartDateChange}
-                        />
-                    </div>
-                    <div className="flex flex-row font-bold text-gray-700 items-center justify-self-center py-2">
-                        <p className="pr-4">Hasta:</p>
-                        <input
-                            type="date"
-                            className="rounded-lg border-2 border-gray-300"
-                            value={`${formatDate(selectedEndDate)}`}
-                            onChange={handleEndDateChange}
-                        />
-                    </div>
-                </div>
-                <div className="flex flex-row justify-center">
-                    <div
-                        className="flex flex-col justify-self-center mt-2 w-full px-8 lg:w-2/3 lg:px-0 space-y-4">
-                        <ul className="text-lg xl:text-xl space-y-1">
-                            {userReserves.map((reserve, index) => {
-                                const startTime = new Date();
-                                startTime.setHours(reserve.startTime[0]);
-                                startTime.setMinutes(reserve.startTime[1]);
-
-                                const endTime = new Date();
-                                endTime.setHours(reserve.endTime[0]);
-                                endTime.setMinutes(reserve.endTime[1]);
-
-                                const year = reserve.reserveDate[0].toString();
-                                const month = reserve.reserveDate[1].toString();
-                                const day = reserve.reserveDate[2].toString();
-
-                                return (
-                                    <li
-                                        key={index}
-                                        className="flex items-center justify-around border-b rounded-lg font-bold bg-gray-700 text-center text-white flex-col sm:flex-row h-36 sm:h-12"
-                                    >
-                                    <span>
-                                        Consultorio: {reserve.roomId}
-                                    </span>
-                                        <span>
-                                        Hora: {formatTime(startTime)} - {formatTime(endTime)}
-                                    </span>
-                                        <span>
-                                        Fecha: {`${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`}
-                                    </span>
-                                        <span>
-                                        Tipo: {`${reserve.isMonthly ? "Mensual" : "Semanal"}`}
-                                    </span>
-                                    </li>
-                                );
-                            })}
-                            <div
-                                className="flex justify-end font-bold rounded-lg text-white items-center">
-                                <div
-                                    className="flex border rounded-lg bg-gray-700 text-white font-bold p-4">
-                                    {`Costo mensual total: $${userMonthCost}`}
-                                </div>
-                            </div>
-                        </ul>
-                    </div>
+        <ModalShell
+            title="Reporte de horas"
+            subtitle="Elegí las fechas para ver tus reservas y el costo."
+            icon={FileText}
+            loading={loading}
+            onClose={onClose}
+            maxWidth="sm:max-w-[920px]"
+        >
+            <div className="flex flex-wrap items-stretch gap-3.5">
+                <label className="field-label flex-[1_1_200px]">
+                    Desde
+                    <input
+                        type="date"
+                        className="field-input"
+                        value={`${formatDate(selectedStartDate)}`}
+                        onChange={handleStartDateChange}
+                    />
+                </label>
+                <label className="field-label flex-[1_1_200px]">
+                    Hasta
+                    <input
+                        type="date"
+                        className="field-input"
+                        value={`${formatDate(selectedEndDate)}`}
+                        onChange={handleEndDateChange}
+                    />
+                </label>
+                <div className="flex flex-[1_1_220px] flex-col justify-center gap-1 rounded-2xl bg-brand px-5 py-3.5 text-white">
+                    <span className="text-[15px] font-bold text-brand-light">Costo mensual total</span>
+                    <span className="text-[30px] font-extrabold leading-tight tabular-nums">{`$${userMonthCost}`}</span>
                 </div>
             </div>
-        </Dialog>
+            <div className="overflow-x-auto">
+                <table className="data-table">
+                    <thead>
+                    <tr>
+                        <th scope="col" style={{width: "22%"}}>Consultorio</th>
+                        <th scope="col" style={{width: "28%"}}>Hora</th>
+                        <th scope="col" style={{width: "28%"}}>Fecha</th>
+                        <th scope="col" style={{width: "22%"}}>Tipo</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {userReserves.map((reserve, index) => {
+                        const startTime = new Date();
+                        startTime.setHours(reserve.startTime[0]);
+                        startTime.setMinutes(reserve.startTime[1]);
+                        const endTime = new Date();
+                        endTime.setHours(reserve.endTime[0]);
+                        endTime.setMinutes(reserve.endTime[1]);
+                        const year = reserve.reserveDate[0].toString();
+                        const month = reserve.reserveDate[1].toString();
+                        const day = reserve.reserveDate[2].toString();
+                        return (
+                            <tr key={index}>
+                                <td>Consultorio {reserve.roomId}</td>
+                                <td className="tabular-nums">{formatTime(startTime)} – {formatTime(endTime)}</td>
+                                <td className="tabular-nums">{`${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`}</td>
+                                <td>{reserve.isMonthly ? <span className="pill-monthly">Mensual</span> : "Semanal"}</td>
+                            </tr>
+                        );
+                    })}
+                    </tbody>
+                </table>
+            </div>
+        </ModalShell>
     );
-};
+}
+
 export default HoursReportModal;

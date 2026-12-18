@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { jwtDecode } from "jwt-decode";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import UserManagementModal from "@/app/components/Modals/user-management-modal";
 import ApprovalModal from "@/app/components/Modals/approval-modal";
 import PriceModificationModal from "@/app/components/Modals/price-modification-modal";
@@ -11,6 +10,34 @@ import ChangePasswordModal from "@/app/components/Modals/change-password-modal";
 import ReportErrorModal from "@/app/components/Modals/report-error-modal";
 import LoadingComponent from "../components/loading/loading";
 import HoursReportModal from "@/app/components/Modals/hours-report-modal";
+import type { LucideIcon } from "lucide-react";
+import { ChevronRight, FileText, Lock, LogOut, MessageSquareWarning, Tag, UserCheck, Users } from "lucide-react";
+
+type RowProps = {
+    icon: LucideIcon;
+    title: string;
+    description: string;
+    onClick: () => void;
+    admin?: boolean;
+};
+
+const ProfileRow = ({ icon: Icon, title, description, onClick, admin = false }: RowProps) => (
+    <li className="border-t border-sage-line2 first:border-t-0">
+        <button
+            onClick={onClick}
+            className="flex min-h-[76px] w-full items-center gap-4 px-[18px] py-3 text-left transition-colors hover:bg-sage-panel"
+        >
+            <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-[14px] ${admin ? "bg-mine-soft text-mine-ink" : "bg-brand-soft text-brand"}`}>
+                <Icon className="h-6 w-6" aria-hidden="true"/>
+            </span>
+            <span className="flex flex-1 flex-col gap-0.5">
+                <span className="text-lg font-bold text-ink">{title}</span>
+                <span className="text-[15px] text-ink-soft">{description}</span>
+            </span>
+            <ChevronRight className="h-[22px] w-[22px] shrink-0 text-[#7A8781]" aria-hidden="true"/>
+        </button>
+    </li>
+);
 
 interface JwtPayload {
     sub: string;
@@ -50,90 +77,49 @@ const Profile = () => {
     const [isReportErrorModalOpen, setReportErrorModalOpen] = useState(false);
     const [isHourReportModalOpen, setHourReportModalOpen] = useState(false);
 
+    const initials = `${userInfo?.name?.charAt(0) ?? ""}${userInfo?.lastname?.charAt(0) ?? ""}`.toUpperCase();
+
     return (
-        <main className="flex flex-col min-h-screen bg-gray-600 px-4 pb-16">
-            <div className="flex flex-col items-center place-content-center flex-grow">
-                <div className="w-full max-w-md p-6 bg-white rounded-lg shadow-md">
-                    <div className="flex flex-col items-center">
-                        <Image
-                            src="/generic_avatar.png"
-                            alt="Profile Picture"
-                            priority={true}
-                            width={128}
-                            height={128}
-                            className="w-32 h-32 rounded-full object-cover"
-                        />
-                        <h1 className="mt-4 text-2xl font-semibold text-gray-800">{`${userInfo?.name} ${userInfo?.lastname}`}</h1>
-                        <p className="mt-2 text-gray-600">{userInfo?.sub}</p>
+        <main className="page-wrap flex flex-col gap-6">
+            <h1 className="page-title">Mi perfil</h1>
+            <div className="flex flex-wrap items-start gap-5">
+                <section className="card flex flex-[1_1_300px] flex-col items-center gap-3.5 px-6 py-8 text-center">
+                    <div className="grid h-28 w-28 place-items-center rounded-full bg-brand-soft text-[40px] font-extrabold text-brand" aria-hidden="true">
+                        {initials}
                     </div>
-                    <ul className="mt-4 space-y-4">
-                        {userInfo?.role === "ADMIN" && (
-                            <>
-                                <li className="text-center h-12 rounded-xl place-content-center bg-gray-700">
-                                    <button
-                                        onClick={() =>
-                                            setApprovalModalOpen(true)
-                                        }
-                                        className="text-white hover:underline"
-                                    >
-                                        Autorizaciones Pendientes
-                                    </button>
-                                </li>
-                                <li className="text-center h-12 rounded-xl place-content-center bg-gray-700">
-                                    <button
-                                        onClick={() => setUserModalOpen(true)}
-                                        className="text-white hover:underline w-full h-full"
-                                    >
-                                        Ver Usuarios
-                                    </button>
-                                </li>
-                                <li className="text-center h-12 rounded-xl place-content-center bg-gray-700">
-                                    <button
-                                        onClick={() => setPriceModalOpen(true)}
-                                        className="text-white hover:underline"
-                                    >
-                                        Modificar Precios
-                                    </button>
-                                </li>
-                            </>
-                        )}
-                        <>
-                            <li className="text-center h-12 rounded-xl place-content-center bg-gray-700">
-                                <button
-                                    onClick={() => setHourReportModalOpen(true)}
-                                    className="text-white hover:underline"
-                                >
-                                    Reporte de Horas
-                                </button>
-                            </li>
-                            <li className="text-center h-12 rounded-xl place-content-center bg-gray-700">
-                                <button
-                                    onClick={() => setChangePassModalOpen(true)}
-                                    className="text-white hover:underline"
-                                >
-                                    Cambiar Contraseña
-                                </button>
-                            </li>
-                            <li className="text-center h-12 rounded-xl place-content-center bg-gray-700">
-                                <button
-                                    onClick={() =>
-                                        setReportErrorModalOpen(true)
-                                    }
-                                    className="text-white hover:underline"
-                                >
-                                    Reportar un Problema
-                                </button>
-                            </li>
-                        </>
-                    </ul>
-                    <div className="text-center h-12 mt-16 rounded-xl place-content-center bg-red-600">
-                        <button
-                            onClick={handleLogout}
-                            className="text-white hover:underline"
-                        >
-                            Cerrar Sesión
-                        </button>
+                    <div className="flex flex-col gap-1">
+                        <span className="text-[26px] font-extrabold">{`${userInfo?.name} ${userInfo?.lastname}`}</span>
+                        <span className="break-all text-[17px] text-ink-muted">{userInfo?.sub}</span>
                     </div>
+                    <button onClick={handleLogout} className="btn-danger mt-3.5 w-full">
+                        <LogOut className="h-[22px] w-[22px]" aria-hidden="true"/>
+                        Cerrar sesión
+                    </button>
+                </section>
+
+                <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-5">
+                    <section className="card overflow-hidden">
+                        <h2 className="m-0 px-[18px] pb-2.5 pt-5 text-xl font-extrabold">Mi cuenta</h2>
+                        <ul className="m-0 list-none p-0">
+                            <ProfileRow icon={FileText} title="Reporte de horas" description="Tus reservas y el costo entre dos fechas" onClick={() => setHourReportModalOpen(true)}/>
+                            <ProfileRow icon={Lock} title="Cambiar contraseña" description="Elegí una contraseña nueva" onClick={() => setChangePassModalOpen(true)}/>
+                            <ProfileRow icon={MessageSquareWarning} title="Reportar un problema" description="Contanos si algo no funciona bien" onClick={() => setReportErrorModalOpen(true)}/>
+                        </ul>
+                    </section>
+
+                    {userInfo?.role === "ADMIN" && (
+                        <section className="card overflow-hidden">
+                            <div className="flex flex-wrap items-center justify-between gap-2 px-[18px] pb-2.5 pt-5">
+                                <h2 className="m-0 text-xl font-extrabold">Administración</h2>
+                                <span className="whitespace-nowrap rounded-full bg-mine-soft px-3 py-1 text-sm font-bold text-mine-ink">Solo administradores</span>
+                            </div>
+                            <ul className="m-0 list-none p-0">
+                                <ProfileRow admin icon={UserCheck} title="Autorizaciones pendientes" description="Aprobar o rechazar personas nuevas" onClick={() => setApprovalModalOpen(true)}/>
+                                <ProfileRow admin icon={Users} title="Ver usuarios" description="Administradores, permisos y datos de cada persona" onClick={() => setUserModalOpen(true)}/>
+                                <ProfileRow admin icon={Tag} title="Modificar precios" description="Precio por hora según la cantidad de horas" onClick={() => setPriceModalOpen(true)}/>
+                            </ul>
+                        </section>
+                    )}
                 </div>
             </div>
             <UserManagementModal

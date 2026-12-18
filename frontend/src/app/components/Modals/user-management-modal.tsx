@@ -1,8 +1,10 @@
 import React, {useState} from "react";
-import {faTrashCan} from "@fortawesome/free-solid-svg-icons";
-import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import axiosInstance from "@/utils/axios_instance";
 import Link from "next/link";
+import ModalShell from "@/app/components/ui/modal-shell";
+import Alert from "@/app/components/ui/alert";
+import InitialsAvatar from "@/app/components/ui/initials-avatar";
+import { Trash2, Users } from "lucide-react";
 
 interface UserManagementModalProps {
     isOpen: boolean;
@@ -120,123 +122,111 @@ const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen, onClo
 
     if (!isOpen) return null;
 
-    return (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 overflow-y-auto">
-            <div className="bg-white rounded-lg shadow-md w-full max-w-2xl lg:max-w-4xl p-6 flex flex-col">
-                <div className="flex justify-between items-center mb-4">
-                    <div className="flex items-center">
-                        <h1 className="text-2xl font-bold">
-                            Gestión de Usuarios
-                        </h1>
-                        <div className="pl-2">
-                            {loading && (
-                                <svg
-                                    className="animate-spin h-5 w-5 mr-3"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <circle
-                                        className="opacity-25"
-                                        cx="12"
-                                        cy="12"
-                                        r="10"
-                                        stroke="currentColor"
-                                        strokeWidth="4"
-                                    ></circle>
-                                    <path
-                                        className="opacity-75"
-                                        fill="currentColor"
-                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                                    ></path>
-                                </svg>
-                            )}
-                        </div>
-                    </div>
-                    <button
-                        onClick={onClose}
-                        className="text-gray-500 text-2xl hover:text-gray-700"
-                    >
-                        &times;
-                    </button>
-                </div>
+    const smallBtn = "btn btn-sm border-sage-field bg-white px-3.5 text-[15px] text-ink hover:bg-sage-panel";
 
-                <h2 className="text-lg font-semibold mb-2">Administradores</h2>
-                <ul className="space-y-2 mb-4 max-h-36 md:max-h-96 overflow-y-auto">
+    return (
+        <ModalShell
+            title="Gestión de usuarios"
+            subtitle="Administradores, permisos y datos de cada persona."
+            icon={Users}
+            tone="admin"
+            loading={loading}
+            onClose={onClose}
+            maxWidth="sm:max-w-[860px]"
+        >
+            <section className="flex flex-col gap-2.5">
+                <h3 className="step">
+                    Administradores
+                    <span className="rounded-full bg-sage-close px-2.5 py-0.5 text-sm text-ink-muted">{adminUsers.length}</span>
+                </h3>
+                <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
                     {adminUsers.map((user) => (
                         <li
                             key={user.email}
-                            className="p-2 border border-gray-300 rounded flex justify-between items-center"
+                            className="flex flex-wrap items-center gap-x-3.5 gap-y-3 rounded-2xl border-[1.5px] border-sage-line p-3.5"
                         >
-                            <span className="font-bold">
-                                {user.name} {user.lastName} ({user.email})
-                            </span>
-                            <div>
-                                <button
-                                    onClick={() => removeAdmin(user.email)}
-                                    className="mr-2 p-1 bg-red-500 text-white rounded"
-                                >
-                                    Quitar Admin
-                                </button>
+                            <div className="flex min-w-0 flex-[1_1_240px] items-center gap-3.5">
+                                <InitialsAvatar name={user.name} lastName={user.lastName} admin/>
+                                <div className="flex min-w-0 flex-col gap-0.5">
+                                    <span className="text-lg font-extrabold">{user.name} {user.lastName}</span>
+                                    <span className="break-all text-[15px] text-ink-muted">{user.email}</span>
+                                </div>
                             </div>
+                            <button
+                                onClick={() => removeAdmin(user.email)}
+                                className={`${smallBtn} w-full sm:w-auto`}
+                            >
+                                Quitar admin
+                            </button>
                         </li>
                     ))}
                 </ul>
+            </section>
 
-                <h2 className="text-lg font-semibold mb-2">
-                    Usuarios Regulares
-                </h2>
-                <ul className="space-y-2 mb-4 max-h-36 md:max-h-96 overflow-y-auto">
+            <section className="flex flex-col gap-2.5">
+                <h3 className="step">
+                    Usuarios regulares
+                    <span className="rounded-full bg-sage-close px-2.5 py-0.5 text-sm text-ink-muted">{regularUsers.length}</span>
+                </h3>
+                <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
                     {regularUsers.map((user) => (
                         <li
                             key={user.email}
-                            className="p-2 border border-gray-300 rounded flex justify-between items-center"
+                            className="flex flex-wrap items-center gap-x-3.5 gap-y-3 rounded-2xl border-[1.5px] border-sage-line p-3.5"
                         >
-                            <Link
-                                href={{
-                                    pathname: '/user-data',
-                                    query: { userEmail: `${user.email}`},
-                                }}>
-                                <span>
-                                    {user.name} {user.lastName} ({user.email})
-                                </span>
-                            </Link>
-                            <div className="flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-2">
+                            <div className="flex min-w-0 flex-[1_1_240px] items-center gap-3.5">
+                                <InitialsAvatar name={user.name} lastName={user.lastName}/>
+                                <div className="flex min-w-0 flex-col gap-1">
+                                    <span className="text-lg font-extrabold">{user.name} {user.lastName}</span>
+                                    <span className="break-all text-[15px] text-ink-muted">{user.email}</span>
+                                    {user.canMakeFixedReserve && (
+                                        <span className="self-start rounded-full bg-brand-soft px-2.5 py-0.5 text-[13px] font-bold text-brand-ink">
+                                            Puede hacer reservas fijas
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+                                <Link
+                                    href={{
+                                        pathname: '/user-data',
+                                        query: { userEmail: `${user.email}`},
+                                    }}
+                                    className="btn btn-sm flex-[1_1_100%] border-brand bg-white px-3.5 text-[15px] text-brand no-underline hover:bg-brand-soft sm:flex-none"
+                                >
+                                    Ver información
+                                </Link>
                                 <button
                                     onClick={() => changeUserCanMakeFixedReserve(user.email, !user.canMakeFixedReserve)}
-                                    className={`p-1 ${user.canMakeFixedReserve ? "bg-red-600" : "bg-green-500"} text-white rounded`}
+                                    className={`${smallBtn} flex-[1_1_100%] sm:flex-none`}
                                 >
                                     {user.canMakeFixedReserve ? "Deshabilitar reservas fijas" : "Habilitar reservas fijas"}
                                 </button>
                                 <button
                                     onClick={() => makeAdmin(user)}
-                                    className="p-1 bg-green-500 text-white rounded"
+                                    className={`${smallBtn} flex-1 sm:flex-none`}
                                 >
-                                    Hacer Admin
+                                    Hacer admin
                                 </button>
                                 <button
                                     onClick={() =>
                                         removeRegularUser(user.email)
                                     }
-                                    className="p-1 bg-red-600 text-white rounded"
+                                    aria-label={`Eliminar usuario ${user.name} ${user.lastName}`}
+                                    title="Eliminar usuario"
+                                    className="btn btn-sm w-[46px] shrink-0 border-danger bg-white px-0 text-danger hover:bg-danger-soft"
                                 >
-                                    <FontAwesomeIcon icon={faTrashCan}/>
+                                    <Trash2 className="h-5 w-5" aria-hidden="true"/>
                                 </button>
                             </div>
                         </li>
                     ))}
                 </ul>
-                {showMessage && (
-                    <p
-                        className={`${
-                            statusMessage.includes("éxito")
-                                ? "text-green-500"
-                                : "text-red-500"
-                        }`}
-                    >
-                        {statusMessage}
-                    </p>
-                )}
-            </div>
-        </div>
+            </section>
+            {showMessage && (
+                <Alert type={statusMessage.includes("éxito") ? "ok" : "error"}>{statusMessage}</Alert>
+            )}
+        </ModalShell>
     );
 };
 

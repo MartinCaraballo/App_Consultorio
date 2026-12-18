@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import ResultModal from "@/app/components/Modals/reserve-result-modal";
 import axiosInstance from "@/utils/axios_instance";
 import LoadingComponent from "../loading/loading";
+import ModalShell from "@/app/components/ui/modal-shell";
+import { CalendarCheck, Clock } from "lucide-react";
 
 interface ConfirmReserveModalProps {
     isOpen: boolean;
@@ -71,54 +73,80 @@ const ConfirmReserveModal: React.FC<ConfirmReserveModalProps> = (
 
     if (!props.isOpen) return null;
 
+    const [year, month, day] = props.selectedDayDate.split("-");
+    const hoursCount = props.hoursToReserve.length;
+
     return (
-        <div className="fixed inset-0 flex items-center justify-center bg-gray-800 bg-opacity-70 z-50">
-            <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md mx-4 sm:mx-auto overflow-y-auto h-3/5 sm:h-max">
-                <h2 className="text-lg font-bold mb-4 text-gray-800">Confirmar Reserva</h2>
-
-                {loading && (
-                    <div className="fixed inset-0 flex items-center justify-center z-50">
-                        <LoadingComponent />
-                    </div>
-                )}
-
-                <>
-                    <ul className="list-disc pl-5 mb-4 text-gray-700 overflow-y-auto max-h-72 lg:max-h-80">
-                        {props.hoursToReserve.map((hour, index) => (
-                            <li key={index} className="mb-2">
-                                {`${hour} - ${formatTime(hour)}`}
-                            </li>
-                        ))}
-                    </ul>
-
-                    <div className="flex flex-col sm:flex-row sm:justify-end gap-4">
-                        <button
-                            onClick={props.onClose}
-                            className="bg-gray-500 text-white py-2 px-4 rounded hover:bg-gray-600 transition-colors duration-300"
-                        >
+        <>
+            <ModalShell
+                title="Confirmar reserva"
+                subtitle="Revisá los datos antes de confirmar."
+                icon={CalendarCheck}
+                onClose={props.onClose}
+                maxWidth="sm:max-w-[560px]"
+                footer={
+                    <>
+                        <button onClick={props.onClose} className="btn-secondary flex-1 sm:flex-none">
                             Cancelar
                         </button>
                         <button
                             onClick={postReserves}
                             disabled={confirmDisabled}
-                            className="bg-green-500 text-white py-2 px-4 rounded hover:bg-green-600 transition-colors duration-300"
+                            className="btn-primary flex-1 sm:min-w-[240px] sm:flex-none"
                         >
-                            Confirmar
+                            Confirmar reserva
                         </button>
+                    </>
+                }
+            >
+                {loading && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center">
+                        <LoadingComponent />
                     </div>
+                )}
 
-                    <ResultModal
-                        isOpen={showResultModal}
-                        onClose={() => {
-                            setShowResultModal(false);
-                            props.onClose();
-                        }}
-                        message={resultMessage}
-                        type={resultType}
-                    />
-                </>
-            </div>
-        </div>
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-2.5">
+                    <div className="flex flex-col gap-1 rounded-2xl bg-sage-bg px-[18px] py-4">
+                        <span className="text-[15px] font-bold text-ink-muted">Día</span>
+                        <span className="text-xl font-extrabold">{`${day}/${month}/${year}`}</span>
+                    </div>
+                    <div className="flex flex-col gap-1 rounded-2xl bg-sage-bg px-[18px] py-4">
+                        <span className="text-[15px] font-bold text-ink-muted">Consultorio</span>
+                        <span className="text-xl font-extrabold">{`Consultorio ${props.selectedRoomId}`}</span>
+                    </div>
+                </div>
+
+                <div className="flex flex-col gap-3">
+                    <h3 className="step justify-between">
+                        Horas elegidas
+                        <span className="rounded-full bg-brand-soft px-3 py-1 text-[15px] text-brand-ink">
+                            {hoursCount === 1 ? "1 hora" : `${hoursCount} horas`}
+                        </span>
+                    </h3>
+                    <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2.5 p-0">
+                        {props.hoursToReserve.map((hour, index) => (
+                            <li
+                                key={index}
+                                className="flex min-h-[60px] items-center gap-3 rounded-[14px] border-2 border-brand bg-white px-4"
+                            >
+                                <Clock className="h-[22px] w-[22px] text-brand" aria-hidden="true"/>
+                                <span className="text-xl font-extrabold tabular-nums">{`${hour} – ${formatTime(hour)}`}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </ModalShell>
+
+            <ResultModal
+                isOpen={showResultModal}
+                onClose={() => {
+                    setShowResultModal(false);
+                    props.onClose();
+                }}
+                message={resultMessage}
+                type={resultType}
+            />
+        </>
     );
 };
 
