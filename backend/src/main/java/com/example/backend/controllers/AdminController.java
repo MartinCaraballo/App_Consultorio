@@ -67,7 +67,7 @@ public class AdminController {
     public ResponseEntity<List<User>> getUnauthorizedUsers() {
         List<User> unauthorizedUsers = userService.findNotAuthorized();
 
-        if (unauthorizedUsers.isEmpty()) return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
+        if (unauthorizedUsers.isEmpty()) return ResponseEntity.notFound().build();
 
         return new ResponseEntity<>(unauthorizedUsers, HttpStatus.OK);
     }
@@ -117,7 +117,7 @@ public class AdminController {
     public ResponseEntity<List<Price>> getAllPrices() {
         List<Price> prices = priceService.getAllPricesOrderedAscByHours();
 
-        if (prices.isEmpty()) return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
+        if (prices.isEmpty()) return ResponseEntity.notFound().build();
 
         return new ResponseEntity<>(prices, HttpStatus.OK);
     }
