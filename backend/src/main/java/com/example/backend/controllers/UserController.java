@@ -91,28 +91,12 @@ public class UserController {
     @GetMapping("/monthly-cost")
     public ResponseEntity<Integer> getMonthlyCost() {
         String userMail = getUserByContextToken();
-        int totalCost = 0;
 
         LocalDate today = LocalDate.now();
-        LocalDate monthStart = LocalDate.of(today.getYear(), today.getMonth(), 1);
+        LocalDate monthStart = today.withDayOfMonth(1);
+        LocalDate monthEnd = today.withDayOfMonth(today.lengthOfMonth());
 
-        LocalDate actualWeekToCalc = monthStart;
-        LocalDate nextWeekToCalc = actualWeekToCalc.plusWeeks(1);
-
-        for (int i = 0; i < 3; i++) {
-            totalCost += userService.getReserveCost(
-                    userReserveService.findAllReserveBetweenDates(actualWeekToCalc, nextWeekToCalc, userMail)
-            );
-
-            actualWeekToCalc = nextWeekToCalc;
-            nextWeekToCalc = nextWeekToCalc.plusWeeks(1);
-
-            if (nextWeekToCalc.getMonth().getValue() > monthStart.getMonth().getValue()) {
-                nextWeekToCalc = nextWeekToCalc.minusDays(
-                        nextWeekToCalc.getDayOfMonth()
-                );
-            }
-        }
+        int totalCost = userService.getCostByWeeks(monthStart, monthEnd, userMail);
 
         return ResponseEntity.ok(totalCost);
     }
@@ -124,11 +108,7 @@ public class UserController {
         User user = userService.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException(String.format("User with email %s not found", id))
         );
-        List<UserReserve> userReserveList = userReserveService.findAllReserveBetweenDates(
-                startDate, endDate, user.getEmail()
-        );
-
-        int userMonthCost = userService.getReserveCost(userReserveList);
+        int userMonthCost = userService.getCostByWeeks(startDate, endDate, user.getEmail());
 
         return new ResponseEntity<>(userMonthCost, HttpStatus.OK);
     }
