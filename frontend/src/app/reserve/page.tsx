@@ -294,10 +294,10 @@ export default function ReservePage() {
                         <span>{`Horas del ${selectedDayLabel} · Consultorio ${selectedRoom}`}</span>
                     </h2>
                     <div className="flex flex-wrap gap-x-3.5 gap-y-1.5 text-[15px] text-ink-muted">
-                        <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded border-[1.5px] border-[#B9C4BE] bg-white"/>Libre</span>
-                        <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded bg-brand"/>Elegida por vos</span>
-                        <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded bg-[#D9DFDA]"/>Ocupada</span>
-                        <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded border-[1.5px] border-mine-line bg-[#F6D9B8]"/>Podés cancelarla</span>
+                        <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded-sm border-[1.5px] border-[#B9C4BE] bg-white"/>Libre</span>
+                        <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded-sm bg-brand"/>Elegida por vos</span>
+                        <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded-sm bg-[#D9DFDA]"/>Ocupada</span>
+                        <span className="flex items-center gap-1.5"><span className="h-3.5 w-3.5 rounded-sm border-[1.5px] border-mine-line bg-[#F6D9B8]"/>Podés cancelarla</span>
                     </div>
                 </div>
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-3">

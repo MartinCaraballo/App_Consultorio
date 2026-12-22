@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axiosInstance from "@/utils/axios_instance";
 import AuthLayout from "@/app/components/ui/auth-layout";
@@ -69,12 +70,12 @@ export default function LoginPage() {
                         className="field-input"
                     />
                 </label>
-                <a
+                <Link
                     href={"/forgot-password"}
                     className="-mt-1.5 flex min-h-[44px] items-center self-end text-base font-bold"
                 >
                     ¿Olvidaste tu contraseña?
-                </a>
+                </Link>
                 {error && <Alert type="error">{error}</Alert>}
                 <button type="submit" className="btn-primary min-h-[58px] text-lg">
                     {loading && <Spinner/>}
@@ -82,12 +83,12 @@ export default function LoginPage() {
                 </button>
                 <p className="m-0 mt-2 text-center text-[17px] text-ink-muted">
                     ¿No estás registrado?
-                    <a
+                    <Link
                         href="/register"
                         className="pl-1 font-bold"
                     >
                         Regístrate ahora!
-                    </a>
+                    </Link>
                 </p>
             </form>
         </AuthLayout>

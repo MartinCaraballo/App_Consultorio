@@ -8,7 +8,8 @@ import Link from "next/link";
 import {ChevronDown, ChevronLeft, ChevronUp} from "lucide-react";
 import {daysOfWeek} from "@/app/components/Modals/adm-fixed-reserves-modal";
 
-const UserDataPage = ({searchParams}: { searchParams: { userEmail: string }; }) => {
+const UserDataPage = ({searchParams: searchParamsPromise}: { searchParams: Promise<{ userEmail: string }>; }) => {
+    const searchParams = React.use(searchParamsPromise);
     const [loading, setLoading] = useState(false);
     const [userReserves, setUserReserves] = useState<ReserveDTO[]>([]);
     const [userFixedReserves, setUserFixedReserves] = useState<ReserveDTO[]>([]);

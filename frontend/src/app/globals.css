@@ -1,6 +1,56 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+/* inline: --font-figtree se define en <body> (next/font), no en :root */
+@theme inline {
+  --font-sans: var(--font-figtree), "Segoe UI", system-ui, sans-serif;
+}
+
+@theme {
+  /* Paleta "sala de espera tranquila" */
+  --color-brand: #0e6b57;
+  --color-brand-dark: #0a5545;
+  --color-brand-soft: #e3f1ec;
+  --color-brand-softer: #e9f4f0;
+  --color-brand-ink: #0b5a49;
+  --color-brand-light: #d5eee5;
+
+  --color-ink: #17251f;
+  --color-ink-muted: #44534c;
+  --color-ink-soft: #4f5d57;
+
+  --color-sage-bg: #f3f5f1;
+  --color-sage-panel: #f7f9f6;
+  --color-sage-chip: #e4e9e5;
+  --color-sage-taken: #e9edea;
+  --color-sage-line: #dde3de;
+  --color-sage-line2: #e6ebe7;
+  --color-sage-field: #c9d2cc;
+  --color-sage-hover: #eaf0ec;
+  --color-sage-close: #eef2ef;
+
+  --color-mine-soft: #fcebd8;
+  --color-mine-line: #d9a066;
+  --color-mine-ink: #8a4208;
+
+  --color-danger: #b3261e;
+  --color-danger-soft: #fdecea;
+  --color-danger-ink: #8c1d17;
+}
+
+/* Tailwind 4 cambió estos valores por defecto; se conservan los de la versión 3 */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
 
 /* ---------- Base ---------- */
 @layer base {
@@ -27,20 +77,24 @@
   }
 
   /* Botones */
-  .btn {
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-outline,
+  .btn-danger {
     @apply inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl border-[1.5px] px-5 text-[17px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
-    @apply btn border-brand bg-brand font-extrabold text-white hover:border-brand-dark hover:bg-brand-dark;
+    @apply border-brand bg-brand font-extrabold text-white hover:border-brand-dark hover:bg-brand-dark;
   }
   .btn-secondary {
-    @apply btn border-sage-field bg-white text-ink hover:bg-sage-panel;
+    @apply border-sage-field bg-white text-ink hover:bg-sage-panel;
   }
   .btn-outline {
-    @apply btn border-brand bg-white text-brand hover:bg-brand-soft;
+    @apply border-brand bg-white text-brand hover:bg-brand-soft;
   }
   .btn-danger {
-    @apply btn border-danger bg-white text-danger hover:bg-danger-soft;
+    @apply border-danger bg-white text-danger hover:bg-danger-soft;
   }
   .btn-sm {
     @apply min-h-[46px] rounded-xl px-4 text-base;
@@ -72,7 +126,7 @@
     @apply flex flex-col gap-1.5 text-base font-bold text-ink-muted;
   }
   .field-input {
-    @apply min-h-[54px] w-full rounded-xl border-[1.5px] border-sage-field bg-white px-3.5 text-[17px] font-medium text-ink outline-none placeholder:font-normal placeholder:text-[#7A8781] focus:border-brand focus:ring-2 focus:ring-brand/20;
+    @apply min-h-[54px] w-full rounded-xl border-[1.5px] border-sage-field bg-white px-3.5 text-[17px] font-medium text-ink outline-hidden placeholder:font-normal placeholder:text-[#7A8781] focus:border-brand focus:ring-2 focus:ring-brand/20;
   }
   .field-hint {
     @apply text-sm font-medium text-ink-muted;

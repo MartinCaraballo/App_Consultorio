@@ -1,6 +1,6 @@
 'use client'
 
-import {FormEvent, useEffect, useState} from "react";
+import {FormEvent, use, useEffect, useState} from "react";
 import {useRouter} from "next/navigation";
 import axiosInstance from "@/utils/axios_instance";
 import AuthLayout from "@/app/components/ui/auth-layout";
@@ -8,7 +8,8 @@ import Alert from "@/app/components/ui/alert";
 import Spinner from "@/app/components/ui/spinner";
 import {Mail} from "lucide-react";
 
-const ForgotPasswordPage = ({searchParams, }: {searchParams: { token: string}}) => {
+const ForgotPasswordPage = ({searchParams: searchParamsPromise}: {searchParams: Promise<{ token: string }>}) => {
+    const searchParams = use(searchParamsPromise);
     const router = useRouter();
 
     const [loading, setLoading] = useState(false);
@@ -120,7 +121,7 @@ const ForgotPasswordPage = ({searchParams, }: {searchParams: { token: string}}) 
                 </div>
             </AuthLayout>
             {isModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#17251F]/60 sm:items-center sm:p-6">
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 sm:items-center sm:p-6">
                     <div
                         role="dialog"
                         aria-modal="true"

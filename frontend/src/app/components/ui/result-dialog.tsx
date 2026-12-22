@@ -21,7 +21,7 @@ export default function ResultDialog({ success, title, message, buttonLabel, onC
     }, [onClose]);
 
     return (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#17251F]/60 sm:items-center sm:p-6">
+        <div className="fixed inset-0 z-60 flex items-end justify-center bg-ink/60 sm:items-center sm:p-6">
             <div
                 role="alertdialog"
                 aria-modal="true"

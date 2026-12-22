@@ -44,7 +44,7 @@ export default function ModalShell({
     const iconTone = tone === "admin" ? "bg-mine-soft text-mine-ink" : "bg-brand-soft text-brand";
 
     return (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#17251F]/60 sm:items-center sm:p-6">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 sm:items-center sm:p-6">
             <div
                 role="dialog"
                 aria-modal="true"

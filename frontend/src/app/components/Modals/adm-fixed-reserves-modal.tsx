@@ -2,7 +2,7 @@
 
 import React, {useEffect, useState} from "react";
 import axiosInstance from "@/utils/axios_instance";
-import {TimeInput} from "@nextui-org/date-input";
+import {TimeInput} from "@heroui/date-input";
 import {Time} from "@internationalized/date";
 import {MappedTimeValue, TimeValue} from "@react-types/datepicker";
 import {CalendarClock, Clock, Plus, TriangleAlert} from "lucide-react";
@@ -72,9 +72,10 @@ const FixedReserveModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
     };
 
     const handleTimeChange = (
-        event: MappedTimeValue<TimeValue>,
+        event: MappedTimeValue<TimeValue> | null,
         setTime: React.Dispatch<React.SetStateAction<TimeValue>>
     ) => {
+        if (!event) return;
         setTime(new Time(event.hour, 0));
     };
 
@@ -169,7 +170,7 @@ const FixedReserveModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
         mainWrapper: "flex flex-col gap-1.5",
         inputWrapper: "flex min-h-[54px] w-full items-center justify-between rounded-xl border-[1.5px] border-sage-field bg-white px-3.5",
         input: "flex text-lg font-semibold tabular-nums text-ink",
-        segment: "rounded px-0.5 focus:bg-brand-soft focus:outline-none",
+        segment: "rounded-sm px-0.5 focus:bg-brand-soft focus:outline-hidden",
         errorMessage: "alert-err mt-1 text-[15px]",
     };
 
