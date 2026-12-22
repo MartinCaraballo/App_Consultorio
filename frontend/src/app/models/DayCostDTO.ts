@@ -1,4 +1,4 @@
 interface DayCostDTO {
-    date: number[];
+    date: string;
     hoursCount: number;
 }

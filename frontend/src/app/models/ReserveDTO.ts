@@ -2,11 +2,11 @@ interface ReserveDTO {
     name: string;
     lastName: string;
     roomId: number,
-    startTime: number[];
-    endTime: number[];
-    reserveDate: number[];
+    startTime: string;
+    endTime: string;
+    reserveDate: string;
     dayIndex: number,
     canCancel: boolean;
     isMonthly: boolean;
-    dateTimeReserved: number[];
+    dateTimeReserved: string;
 }

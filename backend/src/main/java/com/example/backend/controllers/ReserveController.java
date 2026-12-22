@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.*;
 
@@ -96,9 +97,16 @@ public class ReserveController {
                 nextDate = nextDate.plusWeeks(1);
             }
 
-            while (nextDate.getMonthValue() <= reserve.getMonthIndex()) {
+            // Si el mes elegido es anterior al actual, corresponde al año siguiente (ej: enero elegido en diciembre).
+            YearMonth currentMonth = YearMonth.from(nowDateTime);
+            YearMonth targetMonth = currentMonth.withMonth(reserve.getMonthIndex());
+            if (targetMonth.isBefore(currentMonth)) {
+                targetMonth = targetMonth.plusYears(1);
+            }
 
-                if (nextDate.getMonthValue() == reserve.getMonthIndex()) {
+            while (!YearMonth.from(nextDate).isAfter(targetMonth)) {
+
+                if (YearMonth.from(nextDate).equals(targetMonth)) {
                     try {
                         createReserve(user, nextDate, reserve.getStartTime(), room, true);
                     } catch (DataIntegrityViolationException ignored) {

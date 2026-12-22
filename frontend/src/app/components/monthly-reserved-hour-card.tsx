@@ -1,7 +1,9 @@
+import {parseDate, parseTime} from "@/utils/dates";
+
 type propsType = {
-    startTime: number[],
-    endTime: number[],
-    reserveDate: number[],
+    startTime: string,
+    endTime: string,
+    reserveDate: string,
     room: number,
     canCancel: boolean,
     cancelReserveFunction: (roomId: number, date: string, startTime: string) => void;
@@ -10,15 +12,11 @@ type propsType = {
 const MonthlyReservedHourCard = (props: propsType) => {
     const weekDaysName = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
-    const startTime = new Date();
-    startTime.setHours(props.startTime[0]);
-    startTime.setMinutes(props.startTime[1]);
+    const startTime = parseTime(props.startTime);
 
-    const endTime = new Date();
-    endTime.setHours(props.endTime[0]);
-    endTime.setMinutes(props.endTime[1]);
+    const endTime = parseTime(props.endTime);
 
-    const reserveDate = new Date(props.reserveDate[0], props.reserveDate[1] - 1, props.reserveDate[2]);
+    const reserveDate = parseDate(props.reserveDate);
 
     // Function to show the hours with 2 digits.
     const formatTime = (date: Date): string => {
@@ -26,13 +24,6 @@ const MonthlyReservedHourCard = (props: propsType) => {
         const minutes = date.getMinutes().toString().padStart(2, '0');
         return `${hours}:${minutes}`;
     };
-
-    const formatDate = (date: number[]): string => {
-        const year = date[0].toString().padStart(2, '0');
-        const month = date[1].toString().padStart(2, '0');
-        const day = date[2].toString().padStart(2, '0');
-        return `${year}-${month}-${day}`;
-    }
 
     const dayName = weekDaysName[reserveDate.getDay() - 1] ?? "";
 
@@ -53,7 +44,7 @@ const MonthlyReservedHourCard = (props: propsType) => {
             {props.canCancel && (
                 <button
                     onClick={() => {
-                        props.cancelReserveFunction(props.room, formatDate(props.reserveDate), formatTime(startTime))
+                        props.cancelReserveFunction(props.room, props.reserveDate, formatTime(startTime))
                     }}
                     className="btn-danger btn-sm w-full shrink-0 px-3.5 sm:w-auto">
                     Cancelar

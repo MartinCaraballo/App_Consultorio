@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import HourPanelCard from "@/app/components/hour-panel-card";
 import axiosInstance from "@/utils/axios_instance";
 import LoadingComponent from "../components/loading/loading";
+import {parseDate} from "@/utils/dates";
 
 export default function HourPanel() {
     const [weekCost, setWeekCost] = useState<WeekCostDTO | undefined>(
@@ -68,7 +69,7 @@ export default function HourPanel() {
                     weekCost.weekDays.map((day, index) => (
                         <HourPanelCard
                             key={index}
-                            day={new Date(day.date[0], day.date[1] - 1, day.date[2])}
+                            day={parseDate(day.date)}
                             hourCuantity={day.hoursCount}
                             maxHours={maxHours}
                         />

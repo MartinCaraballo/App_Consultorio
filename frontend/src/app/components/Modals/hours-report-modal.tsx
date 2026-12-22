@@ -3,6 +3,7 @@ import {useState} from "react";
 import React from "react";
 import ModalShell from "@/app/components/ui/modal-shell";
 import {FileText} from "lucide-react";
+import {parseTime} from "@/utils/dates";
 
 const HoursReportModal = ({isOpen, onClose}: { isOpen: boolean, onClose: () => void }) => {
 
@@ -121,20 +122,13 @@ const HoursReportModal = ({isOpen, onClose}: { isOpen: boolean, onClose: () => v
                     </thead>
                     <tbody>
                     {userReserves.map((reserve, index) => {
-                        const startTime = new Date();
-                        startTime.setHours(reserve.startTime[0]);
-                        startTime.setMinutes(reserve.startTime[1]);
-                        const endTime = new Date();
-                        endTime.setHours(reserve.endTime[0]);
-                        endTime.setMinutes(reserve.endTime[1]);
-                        const year = reserve.reserveDate[0].toString();
-                        const month = reserve.reserveDate[1].toString();
-                        const day = reserve.reserveDate[2].toString();
+                        const startTime = parseTime(reserve.startTime);
+                        const endTime = parseTime(reserve.endTime);
                         return (
                             <tr key={index}>
                                 <td>Consultorio {reserve.roomId}</td>
                                 <td className="tabular-nums">{formatTime(startTime)} – {formatTime(endTime)}</td>
-                                <td className="tabular-nums">{`${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`}</td>
+                                <td className="tabular-nums">{reserve.reserveDate}</td>
                                 <td>{reserve.isMonthly ? <span className="pill-monthly">Mensual</span> : "Semanal"}</td>
                             </tr>
                         );

@@ -1,22 +1,20 @@
+import {parseDate, parseTime} from "@/utils/dates";
+
 type propsType = {
-    startTime: number[],
-    endTime: number[],
-    reserveDate: number[],
+    startTime: string,
+    endTime: string,
+    reserveDate: string,
     room: number,
 }
 
 const ReservedHourCard = (props: propsType) => {
     const weekDaysName = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
-    const startTime = new Date();
-    startTime.setHours(props.startTime[0]);
-    startTime.setMinutes(props.startTime[1]);
+    const startTime = parseTime(props.startTime);
 
-    const endTime = new Date();
-    endTime.setHours(props.endTime[0]);
-    endTime.setMinutes(props.endTime[1]);
+    const endTime = parseTime(props.endTime);
 
-    const reserveDate = new Date(props.reserveDate[0], props.reserveDate[1] - 1, props.reserveDate[2]);
+    const reserveDate = parseDate(props.reserveDate);
 
     // Function to show the hours with 2 digits.
     const formatTime = (date: Date): string => {

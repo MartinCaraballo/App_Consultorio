@@ -3,7 +3,7 @@ import {useState} from "react";
 type propsType = {
     startDate: Date,
     endDate: Date,
-    reserveDate: number[],
+    reserveDate: string,
     roomId: number,
     clientName?: string,
     clientLastName?: string,
@@ -22,13 +22,6 @@ const HourCard = (props: propsType) => {
         const minutes = date.getMinutes().toString().padStart(2, '0');
         return `${hours}:${minutes}`;
     };
-
-    const formatDate = (date: number[]): string => {
-        const year = date[0].toString().padStart(2, '0');
-        const month = date[1].toString().padStart(2, '0');
-        const day = date[2].toString().padStart(2, '0');
-        return `${year}-${month}-${day}`;
-    }
 
     // Boolean indicating if the card is being selected or not.
     const [editingMode, setEditingMode] = useState(false);
@@ -86,7 +79,7 @@ const HourCard = (props: propsType) => {
             {props.canCancel && (
                 <button
                     onClick={() => {
-                        props.cancelReserveFunction(props.roomId, formatDate(props.reserveDate), formatTime(props.startDate))
+                        props.cancelReserveFunction(props.roomId, props.reserveDate, formatTime(props.startDate))
                     }}
                     className="btn-danger btn-sm shrink-0 px-3">
                     Cancelar

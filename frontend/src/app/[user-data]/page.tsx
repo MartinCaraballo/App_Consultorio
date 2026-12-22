@@ -7,6 +7,7 @@ import LoadingComponent from "../components/loading/loading";
 import Link from "next/link";
 import {ChevronDown, ChevronLeft, ChevronUp} from "lucide-react";
 import {daysOfWeek} from "@/app/components/Modals/adm-fixed-reserves-modal";
+import {parseTime} from "@/utils/dates";
 
 const UserDataPage = ({searchParams: searchParamsPromise}: { searchParams: Promise<{ userEmail: string }>; }) => {
     const searchParams = React.use(searchParamsPromise);
@@ -181,20 +182,13 @@ const UserDataPage = ({searchParams: searchParamsPromise}: { searchParams: Promi
                                 </thead>
                                 <tbody>
                                 {userReserves.map((reserve, index) => {
-                                    const startTime = new Date();
-                                    startTime.setHours(reserve.startTime[0]);
-                                    startTime.setMinutes(reserve.startTime[1]);
-                                    const endTime = new Date();
-                                    endTime.setHours(reserve.endTime[0]);
-                                    endTime.setMinutes(reserve.endTime[1]);
-                                    const year = reserve.reserveDate[0].toString();
-                                    const month = reserve.reserveDate[1].toString();
-                                    const day = reserve.reserveDate[2].toString();
+                                    const startTime = parseTime(reserve.startTime);
+                                    const endTime = parseTime(reserve.endTime);
                                     return (
                                         <tr key={index}>
                                             <td>Consultorio {reserve.roomId}</td>
                                             <td className="tabular-nums">{formatTime(startTime)} – {formatTime(endTime)}</td>
-                                            <td className="tabular-nums">{`${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`}</td>
+                                            <td className="tabular-nums">{reserve.reserveDate}</td>
                                             <td>
                                                 {reserve.isMonthly
                                                     ? <span className="pill-monthly">Mensual</span>
@@ -234,12 +228,8 @@ const UserDataPage = ({searchParams: searchParamsPromise}: { searchParams: Promi
                                 </thead>
                                 <tbody>
                                 {userFixedReserves.map((reserve, index) => {
-                                    const startTime = new Date();
-                                    startTime.setHours(reserve.startTime[0]);
-                                    startTime.setMinutes(reserve.startTime[1]);
-                                    const endTime = new Date();
-                                    endTime.setHours(reserve.endTime[0]);
-                                    endTime.setMinutes(reserve.endTime[1]);
+                                    const startTime = parseTime(reserve.startTime);
+                                    const endTime = parseTime(reserve.endTime);
                                     return (
                                         <tr key={index}>
                                             <td>Consultorio {reserve.roomId}</td>

@@ -8,6 +8,7 @@ import InfoModal from "@/app/components/Modals/info-modal";
 import axiosInstance from "../../utils/axios_instance";
 import LoadingComponent from "../components/loading/loading";
 import { Repeat } from "lucide-react";
+import {parseDate, parseTime} from "@/utils/dates";
 
 export default function ReservePage() {
     const [loading, setLoading] = useState(true);
@@ -108,7 +109,7 @@ export default function ReservePage() {
 
     // Fetch week days, rooms and reserves data
     const [rooms, setRooms] = useState([]);
-    const [weekDates, setWeekDates] = useState([]);
+    const [weekDates, setWeekDates] = useState<string[]>([]);
     const [reserveCards, setReserveCards] = useState<ReserveDTO[]>([]);
 
     async function fetchWeek() {
@@ -228,7 +229,7 @@ export default function ReservePage() {
                 <h2 className="step"><span className="step-num">1</span>Día</h2>
                 <div className="grid grid-cols-3 gap-2.5 sm:flex sm:overflow-x-auto sm:pb-1">
                     {weekDates.map((day, index) => {
-                        const dayDate = new Date(day[0], day[1] - 1, day[2]);
+                        const dayDate = parseDate(day);
                         const weekDayIndex = dayDate.getDay();
                         const isSelected = selectedDayDate.getDate() === dayDate.getDate();
                         return (
@@ -302,15 +303,11 @@ export default function ReservePage() {
                 </div>
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-3">
                     {reserveCards.map((reserve) => {
-                        const startTime = new Date();
-                        startTime.setHours(reserve.startTime[0]);
-                        startTime.setMinutes(reserve.startTime[1]);
-                        const endTime = new Date();
-                        endTime.setHours(reserve.endTime[0]);
-                        endTime.setMinutes(reserve.endTime[1]);
+                        const startTime = parseTime(reserve.startTime);
+                        const endTime = parseTime(reserve.endTime);
                         return (
                             <HourCard
-                                key={reserve.startTime.toString()}
+                                key={reserve.startTime}
                                 clientName={reserve.name}
                                 clientLastName={reserve.lastName}
                                 startDate={startTime}

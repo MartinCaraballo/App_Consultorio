@@ -9,6 +9,7 @@ import {CalendarClock, Clock, Plus, TriangleAlert} from "lucide-react";
 import ModalShell from "@/app/components/ui/modal-shell";
 import Alert from "@/app/components/ui/alert";
 import Spinner from "@/app/components/ui/spinner";
+import {parseTime} from "@/utils/dates";
 
 export const daysOfWeek = [
     "Lunes",
@@ -234,17 +235,13 @@ const FixedReserveModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
                         {reservedSlots.length > 0 ? (
                             <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
                                 {reservedSlots.map((slot) => {
-                                    const startTime = new Date();
-                                    startTime.setHours(slot.startTime[0]);
-                                    startTime.setMinutes(slot.startTime[1]);
+                                    const startTime = parseTime(slot.startTime);
 
-                                    const endTime = new Date();
-                                    endTime.setHours(slot.endTime[0]);
-                                    endTime.setMinutes(slot.endTime[1]);
+                                    const endTime = parseTime(slot.endTime);
 
                                     return (
                                         <li
-                                            key={slot.startTime.toString()}
+                                            key={slot.startTime}
                                             className="flex min-h-[64px] flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[14px] bg-sage-bg py-2 pl-4 pr-2"
                                         >
                                             <span className="flex items-center gap-2 whitespace-nowrap text-lg font-extrabold tabular-nums sm:gap-2.5 sm:text-xl">
