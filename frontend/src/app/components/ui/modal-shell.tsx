@@ -52,12 +52,12 @@ export default function ModalShell({
                 className={`flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-[0_30px_70px_rgba(0,0,0,0.35)] sm:max-h-[90vh] sm:rounded-3xl ${maxWidth}`}
             >
                 <span className="mx-auto mt-2.5 block h-[5px] w-11 rounded-full bg-sage-field sm:hidden" aria-hidden="true"/>
-                <div className="flex items-start gap-4 border-b border-sage-line2 px-5 pb-4 pt-3.5 sm:px-7 sm:pb-5 sm:pt-6">
-                    <span className={`grid h-[52px] w-[52px] shrink-0 place-items-center rounded-2xl ${iconTone}`}>
+                <div className="flex items-start gap-3 border-b border-sage-line2 px-4 sm:gap-4 pb-4 pt-3.5 sm:px-7 sm:pb-5 sm:pt-6">
+                    <span className={`grid h-11 w-11 sm:h-[52px] sm:w-[52px] shrink-0 place-items-center rounded-2xl ${iconTone}`}>
                         <Icon className="h-[26px] w-[26px]" aria-hidden="true"/>
                     </span>
                     <div className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
-                        <h2 id="modal-title" className="m-0 flex items-center gap-2 text-[22px] font-extrabold leading-tight tracking-tight sm:text-2xl">
+                        <h2 id="modal-title" className="m-0 flex items-center gap-2 text-lg font-extrabold leading-tight tracking-tight sm:text-2xl">
                             {title}
                             {loading && (
                                 <span
@@ -67,7 +67,7 @@ export default function ModalShell({
                                 />
                             )}
                         </h2>
-                        {subtitle && <p className="m-0 text-base leading-snug text-ink-muted">{subtitle}</p>}
+                        {subtitle && <p className="m-0 text-sm leading-snug sm:text-base text-ink-muted">{subtitle}</p>}
                     </div>
                     <button
                         type="button"
@@ -78,11 +78,11 @@ export default function ModalShell({
                         <X className="h-5 w-5" aria-hidden="true"/>
                     </button>
                 </div>
-                <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
+                <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 py-4 sm:gap-6 sm:px-7 sm:py-6">
                     {children}
                 </div>
                 {footer && (
-                    <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-sage-line2 bg-sage-panel px-5 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3.5 sm:px-7 sm:py-4">
+                    <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-sage-line2 bg-sage-panel px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3.5 sm:px-7 sm:py-4">
                         {footer}
                     </div>
                 )}

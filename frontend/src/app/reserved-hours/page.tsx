@@ -128,7 +128,7 @@ export default function ReservedHours() {
     }, [router]);
 
     const tabClass = (on: boolean) =>
-        `min-h-[50px] rounded-xl px-3 text-[17px] transition-colors ${
+        `min-h-[44px] rounded-xl px-2 text-sm sm:min-h-[50px] sm:px-3 sm:text-[17px] transition-colors ${
             on
                 ? "bg-white font-extrabold text-brand shadow-[0_1px_3px_rgba(23,37,31,0.14)]"
                 : "font-semibold text-ink-muted hover:text-ink"
@@ -176,7 +176,7 @@ export default function ReservedHours() {
             {activeTab === "active" && (
                 <>
                     {reserveCards.length === 0 ? (
-                        <p className="card px-5 py-8 text-center text-lg text-ink-muted">No tienes reservas activas esta semana.</p>
+                        <p className="card px-5 py-8 text-center text-[15px] text-ink-muted sm:text-lg">No tienes reservas activas esta semana.</p>
                     ) : (
                         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-3.5">
                             {reserveCards.map((reserve, index) => (
@@ -196,7 +196,7 @@ export default function ReservedHours() {
             {activeTab === "monthly" && (
                 <>
                     {monthlyReserves.length === 0 ? (
-                        <p className="card px-5 py-8 text-center text-lg text-ink-muted">No se encontraron reservas este mes.</p>
+                        <p className="card px-5 py-8 text-center text-[15px] text-ink-muted sm:text-lg">No se encontraron reservas este mes.</p>
                     ) : (
                         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(340px,100%),1fr))] gap-3.5">
                             {monthlyReserves.map((reserve, index) => (

@@ -25,13 +25,13 @@ const ProfileRow = ({ icon: Icon, title, description, onClick, admin = false }: 
     <li className="border-t border-sage-line2 first:border-t-0">
         <button
             onClick={onClick}
-            className="flex min-h-[76px] w-full items-center gap-4 px-[18px] py-3 text-left transition-colors hover:bg-sage-panel"
+            className="flex min-h-[64px] w-full items-center gap-3 px-4 sm:min-h-[76px] sm:gap-4 sm:px-[18px] py-3 text-left transition-colors hover:bg-sage-panel"
         >
             <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-[14px] ${admin ? "bg-mine-soft text-mine-ink" : "bg-brand-soft text-brand"}`}>
                 <Icon className="h-6 w-6" aria-hidden="true"/>
             </span>
             <span className="flex flex-1 flex-col gap-0.5">
-                <span className="text-lg font-bold text-ink">{title}</span>
+                <span className="text-base font-bold text-ink sm:text-lg">{title}</span>
                 <span className="text-[15px] text-ink-soft">{description}</span>
             </span>
             <ChevronRight className="h-[22px] w-[22px] shrink-0 text-[#7A8781]" aria-hidden="true"/>
@@ -84,12 +84,12 @@ const Profile = () => {
             <h1 className="page-title">Mi perfil</h1>
             <div className="flex flex-wrap items-start gap-5">
                 <section className="card flex flex-[1_1_300px] flex-col items-center gap-3.5 px-6 py-8 text-center">
-                    <div className="grid h-28 w-28 place-items-center rounded-full bg-brand-soft text-[40px] font-extrabold text-brand" aria-hidden="true">
+                    <div className="grid h-20 w-20 place-items-center rounded-full bg-brand-soft text-[28px] sm:h-28 sm:w-28 sm:text-[40px] font-extrabold text-brand" aria-hidden="true">
                         {initials}
                     </div>
                     <div className="flex flex-col gap-1">
-                        <span className="text-[26px] font-extrabold">{`${userInfo?.name} ${userInfo?.lastname}`}</span>
-                        <span className="break-all text-[17px] text-ink-muted">{userInfo?.sub}</span>
+                        <span className="text-xl sm:text-[26px] font-extrabold">{`${userInfo?.name} ${userInfo?.lastname}`}</span>
+                        <span className="break-all text-[15px] sm:text-[17px] text-ink-muted">{userInfo?.sub}</span>
                     </div>
                     <button onClick={handleLogout} className="btn-danger mt-3.5 w-full">
                         <LogOut className="h-[22px] w-[22px]" aria-hidden="true"/>
@@ -99,7 +99,7 @@ const Profile = () => {
 
                 <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-5">
                     <section className="card overflow-hidden">
-                        <h2 className="m-0 px-[18px] pb-2.5 pt-5 text-xl font-extrabold">Mi cuenta</h2>
+                        <h2 className="m-0 px-[18px] pb-2.5 pt-5 text-[17px] font-extrabold sm:text-xl">Mi cuenta</h2>
                         <ul className="m-0 list-none p-0">
                             <ProfileRow icon={FileText} title="Reporte de horas" description="Tus reservas y el costo entre dos fechas" onClick={() => setHourReportModalOpen(true)}/>
                             <ProfileRow icon={Lock} title="Cambiar contraseña" description="Elegí una contraseña nueva" onClick={() => setChangePassModalOpen(true)}/>
@@ -110,7 +110,7 @@ const Profile = () => {
                     {userInfo?.role === "ADMIN" && (
                         <section className="card overflow-hidden">
                             <div className="flex flex-wrap items-center justify-between gap-2 px-[18px] pb-2.5 pt-5">
-                                <h2 className="m-0 text-xl font-extrabold">Administración</h2>
+                                <h2 className="m-0 text-[17px] font-extrabold sm:text-xl">Administración</h2>
                                 <span className="whitespace-nowrap rounded-full bg-mine-soft px-3 py-1 text-sm font-bold text-mine-ink">Solo administradores</span>
                             </div>
                             <ul className="m-0 list-none p-0">

@@ -28,16 +28,16 @@ const MonthlyReservedHourCard = (props: propsType) => {
     const dayName = weekDaysName[reserveDate.getDay() - 1] ?? "";
 
     return (
-        <div className="card flex flex-wrap items-center gap-4 p-4">
-            <div className="flex h-[76px] w-[72px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[14px] bg-brand-soft text-brand">
-                <span className="text-[13px] font-bold uppercase tracking-wide">{dayName.slice(0, 3)}</span>
-                <span className="text-[28px] font-extrabold leading-none">{reserveDate.getDate()}</span>
+        <div className="card flex flex-wrap items-center gap-3 p-3 sm:gap-4 sm:p-4">
+            <div className="flex h-[60px] w-[58px] sm:h-[76px] sm:w-[72px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[14px] bg-brand-soft text-brand">
+                <span className="text-[11px] font-bold uppercase sm:text-[13px] tracking-wide">{dayName.slice(0, 3)}</span>
+                <span className="text-[22px] font-extrabold sm:text-[28px] leading-none">{reserveDate.getDate()}</span>
             </div>
             <div className="flex min-w-[150px] flex-1 flex-col gap-1">
-                <span className="whitespace-nowrap text-[22px] font-extrabold tabular-nums">
+                <span className="whitespace-nowrap text-lg font-extrabold sm:text-[22px] tabular-nums">
                     {`${formatTime(startTime)} – ${formatTime(endTime)}`}
                 </span>
-                <span className="text-base text-ink-muted">
+                <span className="text-sm text-ink-muted sm:text-base">
                     {`${dayName} ${reserveDate.getDate()} · Consultorio ${props.room}`}
                 </span>
             </div>

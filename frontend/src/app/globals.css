@@ -67,13 +67,13 @@
 @layer components {
   /* Contenedor de página */
   .page-wrap {
-    @apply mx-auto w-full max-w-[1180px] px-5 pb-32 pt-8 sm:px-6 md:pb-14;
+    @apply mx-auto w-full max-w-[1180px] px-4 pb-28 pt-5 sm:px-6 sm:pb-32 sm:pt-8 md:pb-14;
   }
   .page-title {
-    @apply m-0 text-[30px] font-extrabold leading-tight tracking-tight text-ink sm:text-[34px];
+    @apply m-0 text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-[34px];
   }
   .page-sub {
-    @apply m-0 text-lg text-ink-muted;
+    @apply m-0 text-[15px] text-ink-muted sm:text-lg;
   }
 
   /* Botones */
@@ -82,7 +82,7 @@
   .btn-secondary,
   .btn-outline,
   .btn-danger {
-    @apply inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl border-[1.5px] px-5 text-[17px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border-[1.5px] px-4 text-[15px] font-bold sm:min-h-[52px] sm:gap-2.5 sm:rounded-2xl sm:px-5 sm:text-[17px] transition-colors disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
     @apply border-brand bg-brand font-extrabold text-white hover:border-brand-dark hover:bg-brand-dark;
@@ -97,12 +97,12 @@
     @apply border-danger bg-white text-danger hover:bg-danger-soft;
   }
   .btn-sm {
-    @apply min-h-[46px] rounded-xl px-4 text-base;
+    @apply min-h-[44px] rounded-xl px-4 text-sm sm:min-h-[46px] sm:rounded-xl sm:px-4 sm:text-base;
   }
 
   /* Opciones tipo botón (día, consultorio, hora) */
   .chip {
-    @apply min-h-[50px] rounded-2xl border-[1.5px] border-sage-line bg-white px-4 text-base font-bold text-ink transition-colors hover:border-brand;
+    @apply min-h-[44px] rounded-xl border-[1.5px] border-sage-line bg-white px-3.5 text-sm sm:min-h-[50px] sm:rounded-2xl sm:px-4 sm:text-base font-bold text-ink transition-colors hover:border-brand;
   }
   .chip-on {
     @apply border-brand bg-brand text-white hover:border-brand;
@@ -110,10 +110,10 @@
 
   /* Pasos numerados */
   .step {
-    @apply m-0 flex items-center gap-2.5 text-[17px] font-bold text-ink;
+    @apply m-0 flex items-center gap-2 text-[15px] font-bold text-ink sm:gap-2.5 sm:text-[17px];
   }
   .step-num {
-    @apply grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand text-[15px] font-bold text-white;
+    @apply grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand text-[13px] font-bold text-white sm:h-7 sm:w-7 sm:text-[15px];
   }
 
   /* Tarjetas */
@@ -123,10 +123,10 @@
 
   /* Formularios */
   .field-label {
-    @apply flex flex-col gap-1.5 text-base font-bold text-ink-muted;
+    @apply flex flex-col gap-1.5 text-sm font-bold text-ink-muted sm:text-base;
   }
   .field-input {
-    @apply min-h-[54px] w-full rounded-xl border-[1.5px] border-sage-field bg-white px-3.5 text-[17px] font-medium text-ink outline-hidden placeholder:font-normal placeholder:text-[#7A8781] focus:border-brand focus:ring-2 focus:ring-brand/20;
+    @apply min-h-[48px] w-full rounded-xl border-[1.5px] border-sage-field bg-white px-3.5 text-base font-medium text-ink outline-hidden placeholder:font-normal placeholder:text-[#7A8781] focus:border-brand focus:ring-2 focus:ring-brand/20 sm:min-h-[54px] sm:text-[17px];
   }
   .field-hint {
     @apply text-sm font-medium text-ink-muted;

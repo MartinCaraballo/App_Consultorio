@@ -132,7 +132,7 @@ const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen, onClo
             tone="admin"
             loading={loading}
             onClose={onClose}
-            maxWidth="sm:max-w-[860px]"
+            maxWidth="sm:max-w-[1040px]"
         >
             <section className="flex flex-col gap-2.5">
                 <h3 className="step">
@@ -172,7 +172,7 @@ const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen, onClo
                     {regularUsers.map((user) => (
                         <li
                             key={user.email}
-                            className="flex flex-wrap items-center gap-x-3.5 gap-y-3 rounded-2xl border-[1.5px] border-sage-line p-3.5"
+                            className="flex flex-wrap items-center gap-x-3.5 min-[68.75rem]:flex-nowrap gap-y-3 rounded-2xl border-[1.5px] border-sage-line p-3.5"
                         >
                             <div className="flex min-w-0 flex-[1_1_240px] items-center gap-3.5">
                                 <InitialsAvatar name={user.name} lastName={user.lastName}/>
@@ -186,25 +186,25 @@ const UserManagementModal: React.FC<UserManagementModalProps> = ({ isOpen, onClo
                                     )}
                                 </div>
                             </div>
-                            <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+                            <div className="flex w-full flex-wrap gap-2 min-[68.75rem]:w-auto min-[68.75rem]:shrink-0 min-[68.75rem]:flex-nowrap">
                                 <Link
                                     href={{
                                         pathname: '/user-data',
                                         query: { userEmail: `${user.email}`},
                                     }}
-                                    className="btn btn-sm flex-[1_1_100%] border-brand bg-white px-3.5 text-[15px] text-brand no-underline hover:bg-brand-soft sm:flex-none"
+                                    className="btn btn-sm flex-[1_1_100%] border-brand bg-white px-3.5 text-[15px] text-brand no-underline hover:bg-brand-soft sm:flex-auto min-[68.75rem]:flex-none"
                                 >
                                     Ver información
                                 </Link>
                                 <button
                                     onClick={() => changeUserCanMakeFixedReserve(user.email, !user.canMakeFixedReserve)}
-                                    className={`${smallBtn} flex-[1_1_100%] sm:flex-none`}
+                                    className={`${smallBtn} flex-[1_1_100%] sm:flex-auto min-[68.75rem]:flex-none`}
                                 >
                                     {user.canMakeFixedReserve ? "Deshabilitar reservas fijas" : "Habilitar reservas fijas"}
                                 </button>
                                 <button
                                     onClick={() => makeAdmin(user)}
-                                    className={`${smallBtn} flex-1 sm:flex-none`}
+                                    className={`${smallBtn} flex-1 sm:flex-auto min-[68.75rem]:flex-none`}
                                 >
                                     Hacer admin
                                 </button>

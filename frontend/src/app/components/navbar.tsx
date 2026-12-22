@@ -22,12 +22,12 @@ export default function NavigationBar() {
         <>
             {/* Encabezado: marca + menú (en computadora) */}
             <header className="border-b border-sage-line bg-white">
-                <div className="mx-auto flex min-h-[68px] w-full max-w-[1180px] items-center justify-between gap-4 px-5 sm:px-6 md:min-h-[76px]">
+                <div className="mx-auto flex min-h-[56px] w-full max-w-[1180px] items-center justify-between gap-4 px-4 sm:min-h-[68px] sm:px-6 md:min-h-[76px]">
                     <Link href="/reserve" className="flex items-center gap-3 text-ink no-underline hover:text-ink">
-                        <span className="grid h-10 w-10 place-items-center rounded-[11px] bg-brand text-white">
+                        <span className="grid h-9 w-9 place-items-center rounded-[11px] bg-brand text-white sm:h-10 sm:w-10">
                             <DoorClosed className="h-[22px] w-[22px]" aria-hidden="true"/>
                         </span>
-                        <span className="text-[19px] font-extrabold tracking-tight">Consultorio Ituzaingó</span>
+                        <span className="text-[17px] sm:text-[19px] font-extrabold tracking-tight">Consultorio Ituzaingó</span>
                     </Link>
                     <nav aria-label="Secciones" className="hidden gap-1.5 md:flex">
                         {links.map(({ href, key, label, Icon }) => {
@@ -55,7 +55,7 @@ export default function NavigationBar() {
             {/* Menú inferior (celular y tablet) */}
             <nav
                 aria-label="Secciones"
-                className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-sage-line bg-white px-1 pb-[calc(10px+env(safe-area-inset-bottom))] pt-1.5 md:hidden"
+                className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-sage-line bg-white px-1 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1.5 md:hidden"
             >
                 {links.map(({ href, key, label, Icon }) => {
                     const active = pathname === key;
@@ -64,7 +64,7 @@ export default function NavigationBar() {
                             key={key}
                             href={href}
                             aria-current={active ? "page" : undefined}
-                            className={`flex min-h-[58px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-center text-[12.5px] font-semibold no-underline ${
+                            className={`flex min-h-[50px] flex-1 flex-col items-center justify-center gap-0.5 sm:min-h-[58px] sm:gap-1 rounded-xl px-0.5 text-center text-[11.5px] sm:text-[12.5px] font-semibold no-underline ${
                                 active ? "bg-brand-soft text-brand hover:text-brand" : "text-ink-muted hover:text-ink"
                             }`}
                         >

@@ -48,12 +48,12 @@ const HourCard = (props: propsType) => {
     }
 
     return (
-        <div className={`flex min-h-[92px] items-center justify-between gap-3 rounded-2xl border-[1.5px] py-3.5 pl-4 pr-3 ${boxClass}`}>
+        <div className={`flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border-[1.5px] py-2.5 pl-3.5 pr-2.5 sm:min-h-[92px] sm:py-3.5 sm:pl-4 sm:pr-3 ${boxClass}`}>
             <div className="flex min-w-0 flex-col gap-1">
-                <span className="whitespace-nowrap text-[22px] font-extrabold tabular-nums tracking-tight">
+                <span className="whitespace-nowrap text-lg font-extrabold tabular-nums tracking-tight sm:text-[22px]">
                     {`${formatTime(props.startDate)} – ${formatTime(props.endDate)}`}
                 </span>
-                <span className={`line-clamp-2 text-[15px] leading-snug ${statusClass}`}>{statusText}</span>
+                <span className={`line-clamp-2 text-[13px] leading-snug sm:text-[15px] ${statusClass}`}>{statusText}</span>
             </div>
             {!props.clientName && !editingMode && (
                 <button
